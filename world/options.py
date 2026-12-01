@@ -89,8 +89,8 @@ class EnableShop(Choice):
 	display_name = "ShopSanity"
 
 	option_disabled = 0
-	option_other_sanities_only = 1
-#	option_all = 2
+	option_media_and_medals_only = 1
+	option_all_shop_items = 2
 
 	default = option_disabled
 
@@ -100,11 +100,31 @@ class ShuffleCurrencies(DefaultOnToggle):
 	"""
 	display_name = "Shuffle Currencies"
 
-class EnableMissions(Toggle):
+class ShuffleSouvenirs(Toggle):
+	"""
+	Should the souvenirs be shuffled into the item pool?
+	- If ShopSanity is off, this enables the souvenir locations and puts souvenir items into the pool
+	- otherwise, if this is off, souvenirs are locked into their vanilla locations
+	"""
+
+class EnableMissions(Choice):
 	"""
 	Should locations from missions be counted for sanities?
 	"""
 	display_name = "Enable Missions"
+
+	option_disabled = 0
+	option_media_and_medals_only = 1
+	option_all_missions = 2
+
+	default = option_disabled
+
+class ShuffleMissionItems(Toggle):
+	"""
+	Should the mission items found in hubs be shuffled into the item pool?
+	- If MissionSanity is off, this enables the Mission Item locations (but does not shuffle the items into the pool)
+	- otherwise, if this is off, mission items are locked into their vanilla locations
+	"""
 
 class MedalSanity(Toggle):
 	"""
@@ -142,7 +162,9 @@ class SWAOptions(PerGameCommonOptions):
 	chaos_emeralds: ChaosEmeralds
 	shuffle_currencies: ShuffleCurrencies
 	shopsanity: EnableShop
-	enable_missions: EnableMissions
+	shuffle_souvenirs: ShuffleSouvenirs
+	missionsanity: EnableMissions
+	shuffle_mission_items: ShuffleMissionItems
 	medalsanity: MedalSanity
 	mediasanity: MediaSanity
 	trap_chance: TrapChance

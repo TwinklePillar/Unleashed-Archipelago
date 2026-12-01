@@ -12,6 +12,11 @@ namespace SWAAP {
 		be<uint32_t> Rank;
 		SWA_INSERT_PADDING(40);
 	};
+
+	struct InventoryItem {
+		uint8_t count;
+		uint8_t bits;
+	};
 	
 	struct SaveData {
 		StageRecord records[512];
@@ -20,7 +25,8 @@ namespace SWAAP {
 		bool walljump;
 		bool airboost;
 		bool lightdash;
-		SWA_INSERT_PADDING(0x5A0);
+		InventoryItem inventory[400];
+		SWA_INSERT_PADDING(0x280);
 		be<uint32_t> moneyRing;
 		SWA_INSERT_PADDING(0x30);
 		be<uint32_t> experience;

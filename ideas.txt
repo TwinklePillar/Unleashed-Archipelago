@@ -1,4 +1,10 @@
 `Arid Sands Day Act 1 - Moon Medal #4` now requires Wall Jump Shoes
+Overhauled location ids
+Fixed shop and mission locations not generating
+Added the final 3 video tape locations
+Renamed the first option for ShopSanity to `media_and_medals_only`
+Added "all locations" option for ShopSanity
+Added "shuffle_souvenirs" option
 
 Alpha:
 	DLC Toggle

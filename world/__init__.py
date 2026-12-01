@@ -48,6 +48,8 @@ class SWAWorld(World):
 		self.act_items = self.options.act_items.value
 		
 		self.medal_items = self.options.medal_items.value
+
+		self.shuffle_souvenirs = self.options.shuffle_souvenirs.value
 		
 		if not self.options.include_day.value:
 			self.location_state.removed_groups += ["Day Locations"]
@@ -57,7 +59,7 @@ class SWAWorld(World):
 		self.location_state.include_night = self.options.include_night.value
 		if not self.options.shopsanity.value:
 			self.location_state.removed_groups += ["Shops"]
-		if not self.options.enable_missions.value:
+		if not self.options.missionsanity.value:
 			self.location_state.removed_groups += ["Missions"]
 		
 		self.item_state.shuffle_currencies = self.options.shuffle_currencies.value
@@ -68,6 +70,8 @@ class SWAWorld(World):
 			self.location_state.sanities += ["Medals"]
 		if self.options.mediasanity:
 			self.location_state.sanities += ["Media"]
+		if self.options.shopsanity.value == 1:
+			self.location_state.sanities += ["Souvenirs"]
 		if self.options.shopsanity.value == 2:
 			self.location_state.sanities += ["Shop Items"]
 		
@@ -111,6 +115,7 @@ class SWAWorld(World):
 		else: num_item += 12 # 6 sun levels, 6 moon levels
 		if (not "Shops" in self.location_state.removed_groups) and self.item_state.shuffle_currencies: num_item += len(iname_groups["Currencies"])
 		if self.location_state.include_day: num_item += len(iname_groups["Shoes"])
+		if self.shuffle_souvenirs: num_item += 45
 
 		while num_item > num_unfilled:
 			if self.medal_items:

@@ -21,7 +21,8 @@ sanity_priority = [
 	"Moon Medals", "Mission Moon Medals",
 	"Records", "Shop Records",
 	"Books", "Shop Books", "Mission Books",
-	"Tapes", "Shop Tapes", "Mission Tapes"
+	"Tapes", "Shop Tapes", "Mission Tapes",
+	"Shop Items", "Souvenirs", "Mission Items"
 ]
 unimpl_sanities = []
 
@@ -119,6 +120,7 @@ for souvenir in shared["souvenirs"].values():
 	add_location_groups({"name": "Souvenir"}, souvenir, check_name)
 
 for sanity in sanity_priority:
+	if not sanity in sanities: continue
 	for check in sanities[sanity]:
 		check[1]["id"] = current_location_id
 		location_name_to_id[check[0]] = current_location_id
@@ -164,6 +166,24 @@ with open("world/apshared.py", "w") as appy:
 			item_const = item['name'].replace(' ', '_').replace('.', '').replace('-', '').replace(':', '').upper()
 		appy.write(f"\n{item_const} = '{item['name']}'")
 
+def write_location(apcpp, check, check_stage):
+	if "rank" in check:
+		apcpp.write(f"\tnew CompletionLocation({check['id']}, {check_stage}, {check['rank']}),\n")
+	if "inventory" in check:
+		apcpp.write(f"\tnew InventoryLocation({check['id']}, {check_stage}, {check['inventory']}),\n")
+	if "sun" in check:
+		apcpp.write(f"\tnew MedalLocation({check['id']}, {check_stage}, {check['sun']}, true),\n")
+	if "moon" in check:
+		apcpp.write(f"\tnew MedalLocation({check['id']}, {check_stage}, {check['moon']}, false),\n")
+	if "shoe" in check:
+		apcpp.write(f"\tnew ShoeLocation({check['id']}, {check['shoe']}),\n")
+	if "bFlag" in check:
+		apcpp.write(f"\tnew BoolFlagLocation({check['id']}, \"{check['bFlag']}\"),\n")
+	for key in check.keys():
+		if key.startswith("iFlag"):
+			apcpp.write(f"\tnew IntFlagLocation({check['id']}, \"{key}\", {check[key]}),\n")
+	
+
 with open("UnleashedRecomp/archipelago/apshared.h", "w") as apcpp:
 	apcpp.write("#ifndef SWA_AP_SHARED\n#define SWA_AP_SHARED\n\n")
 	apcpp.write("#include \"SWAAP.h\"\n")
@@ -172,28 +192,17 @@ with open("UnleashedRecomp/archipelago/apshared.h", "w") as apcpp:
 	apcpp.write(f'#define SWA_AP_GAME "{shared['game']}"\n\n')
 	apcpp.write("namespace SWAAP {\n");
 	apcpp.write("static APSharedLocation* locations[] = {\n");
+	for souvenir in shared["souvenirs"].values():
+		if "stage" in souvenir: check_stage = souvenir["stage"]
+		else: check_stage = 0
+		write_location(apcpp, souvenir, check_stage)
 	for stage in shared["stages"]:
 		if "stage" in stage: stage_id = stage["stage"]
 		else: stage_id = 0
 		for check in stage["checks"]:
 			if "stage" in check: check_stage = check["stage"]
 			else: check_stage = stage_id
-
-			if "rank" in check:
-				apcpp.write(f"\tnew CompletionLocation({check['id']}, {check_stage}, {check['rank']}),\n")
-			if "inventory" in check:
-				apcpp.write(f"\tnew InventoryLocation({check['id']}, {check_stage}, {check['inventory']}),\n")
-			if "sun" in check:
-				apcpp.write(f"\tnew MedalLocation({check['id']}, {check_stage}, {check['sun']}, true),\n")
-			if "moon" in check:
-				apcpp.write(f"\tnew MedalLocation({check['id']}, {check_stage}, {check['moon']}, false),\n")
-			if "shoe" in check:
-				apcpp.write(f"\tnew ShoeLocation({check['id']}, {check['shoe']}),\n")
-			if "bFlag" in check:
-				apcpp.write(f"\tnew BoolFlagLocation({check['id']}, \"{check['bFlag']}\"),\n")
-			for key in check.keys():
-				if key.startswith("iFlag"):
-					apcpp.write(f"\tnew IntFlagLocation({check['id']}, \"{key}\", {check[key]}),\n")
+			write_location(apcpp, check, check_stage)
 	apcpp.write("};\n\n");
 	for item in shared["items"]:
 		if "const_name" in item:

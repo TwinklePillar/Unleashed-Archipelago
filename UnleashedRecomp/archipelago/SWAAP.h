@@ -117,6 +117,7 @@ class ArchipelagoManager {
 
 		static void DebugLog(std::string buf);
 		static void AddRings(int amt, bool fromLink = false);
+		static void UpdateSouvenirs();
 		
 		static std::string ipport;
 		static std::string slot;

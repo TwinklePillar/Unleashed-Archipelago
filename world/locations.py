@@ -18,12 +18,10 @@ class LocationState:
 		
 		self.include_day = 1
 		self.include_night = 1
-		self.enable_shop = 0
-		self.enable_missions = 0
 	
 	def get_location_count(self, world):
 		num_locations = 0
-		if self.enable_shop:
+		if not "Shops" in self.removed_groups:
 			for k in apshared["souvenirs"].keys():
 				num_locations += 1
 		
@@ -51,10 +49,6 @@ class LocationState:
 			if check_name in location_name_groups[removed]:
 				allowed = False
 				break
-		if check_name in location_name_groups["Shops"] and not self.enable_shop:
-			allowed = False
-		if check_name in location_name_groups["Missions"] and not self.enable_missions:
-			allowed = False
 		return allowed
 	
 	def get_stage_groups(self, stage):
@@ -104,6 +98,8 @@ class LocationState:
 					if check_name in location_name_groups["Shops"]:
 						rule = rule & Has("Shop Access")
 						if stage['name'] == "World Map": rule = rule & HasGroupUnique("Currencies", 1)
+						if check["sanity"] == "Souvenirs" and not world.shuffle_souvenirs:
+							world.get_location(check_name).place_locked_item(world.create_item(PROGRESSIVE_SOUVENIR))
 					world.set_rule(world.get_location(check_name), rule)
 					if check["name"] == "Completion" and len(check["req"]) == 0:
 						sphere_zero_stages.append(stage["name"])
@@ -153,14 +149,6 @@ class LocationState:
 			all_stages_unshuffled.append(stage)
 		
 		for hub in hubs:
-			if hub[0]["name"] != "World Map" and self.enable_shop:
-				for i in range(5):
-					hub[1].add_event(
-						f"{hub[0]['name']} - Progressive Souvenir #{i+1}", "Progressive Souvenir",
-						location_type=SWALocation, item_type=SWAItem,
-						rule=Has("Shop Access") & Has(f"{hub[0]['name'][:-4]} Currency"), show_in_spoiler=False
-					)
-
 			MEDAL_TO_LEVEL = [0, 0, 15, 30, 45, 60, 80, 120]
 			for sub in hub[0]["sub"]:
 				if sub["evil"] == 0 and not self.include_day: continue
@@ -196,7 +184,7 @@ class LocationState:
 						rule = rule & Has(f"{req} Complete")
 				world.set_rule(enter, rule)
 		
-		if self.enable_shop:
+		if not "Shops" in self.removed_groups:
 			shop_rule = HasAll(HUB_UNLOCK_CHUNNAN, WALL_JUMP_SHOES)
 			if self.include_day: shop_rule = shop_rule | AtLeast(2, 
 				CanReachLocation("Windmill Isle Day Act 2 - Completion"),
@@ -213,6 +201,8 @@ class LocationState:
 				location_type=SWALocation, item_type=SWAItem,
 				rule=shop_rule, show_in_spoiler=False
 			)
+
+		if not "Shops" in self.removed_groups or world.shuffle_souvenirs:
 			souvenir_region = Region("Souvenir", world.player, world.multiworld)
 			world.multiworld.regions.append(souvenir_region)
 			for k in apshared["souvenirs"].keys():

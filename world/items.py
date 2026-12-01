@@ -46,6 +46,10 @@ class ItemState:
 					itempool.append(world.create_item(i))
 				else:
 					precollect.append(i)
+
+		if world.shuffle_souvenirs:
+			for i in range(45):
+				itempool.append(world.create_item(PROGRESSIVE_SOUVENIR))
 		
 		if world.medal_items:
 			for i in range(200):

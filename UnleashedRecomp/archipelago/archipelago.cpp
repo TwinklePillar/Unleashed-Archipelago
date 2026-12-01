@@ -290,6 +290,7 @@ void ArchipelagoManager::Update(double dt, PPCContext& ctx, uint8_t* base) {
 					case WALL_JUMP_SHOES: imgID = 42; break;
 					case AIR_BOOST_SHOES: imgID = 43; break;
 					case LIGHT_DASH_SHOES: imgID = 44; break;
+					case PROGRESSIVE_SOUVENIR: imgID = 75; break;
 					default: break;
 				}
 				if (castMsg->item.starts_with("Act Unlock")) imgID = 79;
@@ -359,6 +360,30 @@ void ArchipelagoManager::AddRings(int amt, bool fromLink) {
 	}
 }
 
+static int souvenirIndices[] = {
+	0,1,2,3,4,
+	11,12,13,14,15,
+	21,22,23,24,25,
+	31,32,33,34,35,
+	41,42,43,44,45,
+	51,52,53,54,55,
+	61,62,63,64,65,
+	71,72,73,74,75,
+	81,82,83,84,85
+};
+void ArchipelagoManager::UpdateSouvenirs() {
+	auto appdoc = SWA::CApplicationDocument::GetInstance();
+	auto save = (SaveData*)appdoc->m_pMember->m_spGameParameter->m_pSaveData.get();
+	for (int i = 0; i < 45; i++) {
+		InventoryItem souvenir = save->inventory[souvenirIndices[i]];
+		souvenir.bits &= ~0x3;
+		if (i < ArchipelagoManager::itemState[PROGRESSIVE_SOUVENIR]) souvenir.count = 1;
+		else souvenir.count = 0;
+		if (souvenir.bits & 0x30) souvenir.count = 0;
+		save->inventory[souvenirIndices[i]] = souvenir;
+	}
+}
+
 void ArchipelagoManager::ItemRecvCallback(int64_t item, bool notify) {
 	itemState[item] += 1;
 	printf("Receiving Item %s (%i, #%i)\n", ITEM_TO_NAME[item], (int)item, itemState[item]);
@@ -381,6 +406,7 @@ void ArchipelagoManager::ItemRecvCallback(int64_t item, bool notify) {
 	
 	switch (item) {
 		case THE_WORLD_REPAIRED: AP_StoryComplete(); break;
+		case PROGRESSIVE_SOUVENIR: UpdateSouvenirs(); break;
 	}
 }
 
@@ -726,6 +752,7 @@ PPC_FUNC(sub_8273EFC0) {
 
 PPC_FUNC_IMPL(__imp__sub_825042B0);
 PPC_FUNC(sub_825042B0) {
+	SWAAP::ArchipelagoManager::UpdateSouvenirs();
 	SWAAP::setupFlags();
 	__imp__sub_825042B0(ctx, base);
 }
