@@ -6,10 +6,35 @@ from .items import SWAItem
 class SWALocation(Location):
 	game = apshared["game"]
 
+vanilla_relics = (
+	("ETF - Maiden Statue", MAIDEN_STATUE),
+	("ETF - Blue Tea", PROGRESSIVE_TEA),
+	("ETF - Turquoise Tea", PROGRESSIVE_TEA),
+	("ETF - Violet Tea", PROGRESSIVE_TEA),
+	("ETF - Pick-Me-Up", PICKMEUP),
+	("ETF - Yellow Tea", PROGRESSIVE_TEA),
+	("ETF - Crystal Ball", CRYSTAL_BALL),
+	("ETF - Red Tea", PROGRESSIVE_TEA),
+	("ETF - White Tea", PROGRESSIVE_TEA),
+	("ETF - Green Tea", PROGRESSIVE_TEA)
+)
+
+vanilla_gifts = (
+	("Ippolita Gift", PROGRESSIVE_GIFT),
+	("Pretty Bouquet", PRETTY_BOUQUET),
+	("Ippolita Gift", PROGRESSIVE_GIFT),
+	("Old Necklace", OLD_NECKLACE),
+	("Lovely Ring", LOVELY_RING),
+	("Miracle Cure (Gift)", PROGRESSIVE_GIFT),
+	("Zonshen Medicine", ZONSHEN_MEDICINE),
+	("Ippolita Gift", PROGRESSIVE_GIFT),
+	("White Bouquet", PROGRESSIVE_GIFT)
+)
+
 class LocationState:
 	def __init__(self):
 		self.er_regions = []
-		self.sanities = ["Completions", "Shoes"]
+		self.sanities = ["Completions", "Shoes", "Mission Items"]
 		self.removed_groups = []
 		self.regen = False
 		self.act_levels = {}
@@ -94,12 +119,37 @@ class LocationState:
 					stage_region.add_locations({check_name: location_name_to_id[check_name]}, SWALocation)
 					rule = True_()
 					for req in check["req"]:
-						rule = rule & Has(req)
+						if not req in item_name_to_id.keys():
+							if req == "Red Tea": rule = rule & Has(PROGRESSIVE_TEA, 1)
+							elif req == "Yellow Tea": rule = rule & Has(PROGRESSIVE_TEA, 2)
+							elif req == "Turquoise Tea": rule = rule & Has(PROGRESSIVE_TEA, 3)
+							elif req == "Blue Tea": rule = rule & Has(PROGRESSIVE_TEA, 4)
+							elif req == "Violet Tea": rule = rule & Has(PROGRESSIVE_TEA, 5)
+							elif req == "White Tea": rule = rule & Has(PROGRESSIVE_TEA, 6)
+							elif req == "Green Tea": rule = rule & Has(PROGRESSIVE_TEA, 7)
+							elif req == "Gift1": rule = rule & Has(PROGRESSIVE_GIFT, 1)
+							elif req == "Gift2": rule = rule & Has(PROGRESSIVE_GIFT, 2)
+							elif req == "Gift3": rule = rule & Has(PROGRESSIVE_GIFT, 3)
+							elif req == "Gift4": rule = rule & Has(PROGRESSIVE_GIFT, 4)
+							elif req == "Gift5": rule = rule & Has(PROGRESSIVE_GIFT, 5)
+							else: rule = rule & CanReachLocation(req)
+						else:
+							rule = rule & Has(req)
 					if check_name in location_name_groups["Shops"]:
 						rule = rule & Has("Shop Access")
 						if stage['name'] == "World Map": rule = rule & HasGroupUnique("Currencies", 1)
 						if check["sanity"] == "Souvenirs" and not world.shuffle_souvenirs:
 							world.get_location(check_name).place_locked_item(world.create_item(PROGRESSIVE_SOUVENIR))
+					if check["sanity"] == "Mission Relics" and not world.shuffle_mission_relics:
+						for relic in vanilla_relics:
+							if relic[0] == check["name"]:
+								world.get_location(check_name).place_locked_item(world.create_item(relic[1]))
+								break
+					if check["sanity"] == "Mission Gifts" and not world.shuffle_mission_gifts:
+						for gift in vanilla_gifts:
+							if gift[0] == check["name"]:
+								world.get_location(check_name).place_locked_item(world.create_item(gift[1]))
+								break
 					world.set_rule(world.get_location(check_name), rule)
 					if check["name"] == "Completion" and len(check["req"]) == 0:
 						sphere_zero_stages.append(stage["name"])
@@ -123,17 +173,17 @@ class LocationState:
 				levels.append(i)
 		if not self.regen:
 			if world.random_act_levels == 1:
-				free_stages = []
+				self.free_stages = []
 				for sub in free_hub[0]["sub"]:
 					if sub["evil"] == 0 and not self.include_day: continue
 					if sub["evil"] == 1 and not self.include_night: continue
 					if len(sub["req"]): continue
-					free_stages.append(sub["stage"])
+					self.free_stages.append(sub["stage"])
 				
-				world.random.shuffle(free_stages)
-				free_stages = free_stages[:2 if len(free_stages) > 2 else len(free_stages)]
+				world.random.shuffle(self.free_stages)
+				self.free_stages = self.free_stages[:2 if len(self.free_stages) > 2 else len(self.free_stages)]
 				for i in range(len(all_stages_unshuffled)):
-					if all_stages_unshuffled[i] in free_stages:
+					if all_stages_unshuffled[i] in self.free_stages:
 						self.act_levels[str(i)] = 1
 					else:
 						self.act_levels[str(i)] = world.random.choice(levels)

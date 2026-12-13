@@ -22,9 +22,13 @@ sanity_priority = [
 	"Records", "Shop Records",
 	"Books", "Shop Books", "Mission Books",
 	"Tapes", "Shop Tapes", "Mission Tapes",
-	"Shop Items", "Souvenirs", "Mission Items"
+	"Shop Items", "Souvenirs",
+	"NPCs", "Town Missions", "Mission Relics", "Mission Gifts"
 ]
 unimpl_sanities = []
+
+name_to_check = {}
+req_update = {}
 
 current_item_id = 1
 current_location_id = 1
@@ -103,6 +107,10 @@ for stage in shared["stages"]:
 			if not check["sanity"] in unimpl_sanities: unimpl_sanities.append(check["sanity"])
 			continue
 		add_location_groups(stage, check, check_name)
+		name_to_check[check["name"]] = (stage, check)
+		name_to_check[check_name] = (stage, check)
+		req_update[check["name"]] = (stage, check)
+		req_update[check_name] = (stage, check)
 		
 		if not "evil" in check:
 			check["evil"] = -1
@@ -137,6 +145,44 @@ for item in shared["items"]:
 		if not item["group"] in item_name_groups:
 			item_name_groups[item["group"]] = []
 		item_name_groups[item["group"]].append(item["name"])
+
+fake_items = ["Gift1", "Gift2", "Gift3", "Gift4", "Gift5", "Red Tea", "Yellow Tea", "Turquoise Tea", "Blue Tea", "Violet Tea", "White Tea", "Green Tea"]
+
+while len(req_update):
+	old_reqs = req_update.copy()
+	for k in old_reqs.keys():
+		stage = req_update[k][0]
+		check = req_update[k][1]
+		is_updated = True
+		for req in check["req"].copy():
+			req_is_item = False
+			if req in fake_items: req_is_item = True
+			for item in shared["items"]:
+				if req == item["name"]:
+					req_is_item = True
+					break
+			if not req_is_item:
+				if req in req_update:
+					is_updated = False
+					break
+				else:
+					check["req"].remove(req)
+					if name_to_check[req][0] != stage:
+						if "Stages" in get_stage_groups(name_to_check[req][0]):
+							check["req"].append(f"Act Unlock: {name_to_check[req][0]['name']}")
+						elif name_to_check[req][0]["type"] == "Hub":
+							check["req"].append(f"Hub Unlock: {name_to_check[req][0]['name'][:-4]}")
+					for req in name_to_check[req][1]["req"]:
+						if not req in check["req"]:
+							check["req"].append(req)
+		if is_updated:
+			for req in check["req"]:
+				check_name = f"{stage['name']} - {check['name']}"
+				if not req in location_name_groups:
+					location_name_groups[req] = []
+				if not check_name in location_name_groups[req]:
+					location_name_groups[req].append(check_name)
+			del req_update[k]
 
 with open("world/apshared.py", "w") as appy:
 	appy.write("from BaseClasses import ItemClassification\n")

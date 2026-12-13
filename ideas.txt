@@ -2,9 +2,15 @@
 Overhauled location ids
 Fixed shop and mission locations not generating
 Added the final 3 video tape locations
-Renamed the first option for ShopSanity to `media_and_medals_only`
+Renamed the first option for ShopSanity and MissionSanity to `media_and_medals_only`
 Added "all locations" option for ShopSanity
 Added "shuffle_souvenirs" option
+Fix assertion error on Steam Deck
+Talking to NPCs is now locked behind Hub Dictionary items
+Added NPCSanity, talk to an NPC for a check
+Added Mission Sanity
+You now need Air Boost to get the Shamaran Peace Moon Medal
+Added location groups for items required to reach a location
 
 Alpha:
 	DLC Toggle
@@ -15,7 +21,20 @@ Alpha:
 		Ice Trap
 		Hourglass Trap
 		QTE Trap
+		Audio Trap
+			Hedgehog GO!
+			Werehog Death
+			Hedgehog WOO!
+			Hedgehog HA!
+			Chip SONIC!
 	Better Connection Inputting
+	Configurable Level Requirements
+	Configurable Medal Count
+	HotdogSanity
+	NPCSanity
+	Enemy(type)Sanity
+	SA2 style medal radar with arrow
+	Food Items instead of Exp
 
 bFlag_Reserve3 -> "The Hedgehog"
 bFlag_Reserve4 -> "The Werehog"

@@ -1,6 +1,7 @@
 #include "SWAAP.h"
 #include "apshared.h"
 
+#include "kernel/function.h"
 #include "user/config.h"
 
 namespace SWAAP {
@@ -29,6 +30,18 @@ struct TimedTrap : TrapBase {
 	}
 };
 
+struct IceTrap : TrapBase {
+	bool OnReceive(PPCContext& ctx, uint8_t* base, int trapID) {
+		if (CPlayerSpeedContext::GetInstance()) {
+			uint32_t guestPSC = PPC_LOAD_U32(0x83364724);
+			GuestToHostFunction<void>(sub_8237A160, guestPSC, 4, 1, guestPSC, 2);
+			return true;
+		}
+		
+		return false;
+	}
+};
+
 struct DeathTrap : TrapBase {
 	bool OnReceive(PPCContext& ctx, uint8_t* base, int trapID) {
 		auto newTrap = new DeathTrap;
@@ -49,13 +62,19 @@ std::map<int, TrapBase*> TrapManager::StaticTrap = {
 	{REVERSE_TRAP, new TimedTrap{}},
 	{SLOW_TRAP, new TimedTrap{}},
 	{FAST_TRAP, new TimedTrap{}},
-	{DEATH_TRAP, new DeathTrap{}}
+	{DEATH_TRAP, new DeathTrap{}},
+	{ICE_TRAP, new IceTrap{}}
 };
 
 std::map<std::string, int> TrapManager::TrapNameToID = {
 	{"Reverse Trap", REVERSE_TRAP},
 	{"Slow Trap", SLOW_TRAP},
-	{"Fast Trap", FAST_TRAP}
+	{"Fast Trap", FAST_TRAP},
+	{"Ice Trap", ICE_TRAP},
+	{"Tutorial Trap", TUTORIAL_TRAP},
+	{"SFX Trap", SFX_TRAP},
+	{"Cutscene Trap", CUTSCENE_TRAP},
+	{"QTE Trap", QTE_TRAP},
 };
 
 double TrapManager::TrapTimer{};

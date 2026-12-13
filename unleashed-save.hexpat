@@ -50,6 +50,8 @@ struct SaveData {
     be u32 dayEnemiesKilled @ saveBegin + 34280;
     be u32 moneyRing @ saveBegin + 34216;
     be u32 totalRing @ saveBegin + 34276;
+    be u32 flashesMax @ saveBegin + 34220;
+    be u32 flashesLeft @ saveBegin + 34224;
     Stat combat @ saveBegin + 34228;
     Stat strength @ saveBegin + 34236;
     Stat life @ saveBegin + 34244;
@@ -59,10 +61,9 @@ struct SaveData {
     Stat ringEnergy @ saveBegin + 34296;
     be u32 nightEnemiesKilled @ saveBegin + 34272;
         
-    InventoryItem records[62] @ saveBegin + 33108 [[color("7F0000")]]; // 166
+    InventoryItem records[62] @ saveBegin + 33108 [[color("7F0000")]];
     InventoryItem tapes[56]@ saveBegin + 33374 [[color("7F7F7F")]];
     InventoryItem books[71] @ saveBegin + 33232 [[color("7F3F00")]];
-    InventoryItem banana @ saveBegin + 32928;
 };
 
 be s32 listFlags[5] @ 0x04;

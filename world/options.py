@@ -110,8 +110,9 @@ class ShuffleSouvenirs(Toggle):
 class EnableMissions(Choice):
 	"""
 	Should locations from missions be counted for sanities?
+	Note: If set to all_missions, this option will be unaffected by include_day and include_night
 	"""
-	display_name = "Enable Missions"
+	display_name = "MissionSanity"
 
 	option_disabled = 0
 	option_media_and_medals_only = 1
@@ -119,12 +120,21 @@ class EnableMissions(Choice):
 
 	default = option_disabled
 
-class ShuffleMissionItems(Toggle):
+class ShuffleMissionRelics(Toggle):
 	"""
-	Should the mission items found in hubs be shuffled into the item pool?
-	- If MissionSanity is off, this enables the Mission Item locations (but does not shuffle the items into the pool)
-	- otherwise, if this is off, mission items are locked into their vanilla locations
+	Should the mission relics (tea, statue, crystal ball, medicine) be shuffled into the item pool?
+	- If MissionSanity is off, this enables the Mission Relic locations and shuffles the items into the pool
+	- otherwise, if this is off, mission relics are locked into their vanilla locations
 	"""
+	display_name = "Shuffle Mission Relics"
+
+class ShuffleMissionGifts(Toggle):
+	"""
+	Should the mission gifts (items given by NPCs during town missions) be shuffled into the item pool?
+	- If MissionSanity is off, this enables the locations and shuffles gifts into the item pool
+	- Regardless of what this is set to, you will need to find the mission required foods
+	"""
+	display_name = "Shuffle Mission Gifts"
 
 class MedalSanity(Toggle):
 	"""
@@ -137,6 +147,20 @@ class MediaSanity(Toggle):
 	Should the records, tapes, and books be locations?
 	"""
 	display_name = "MediaSanity"
+
+class NPCSanity(Toggle):
+	"""
+	Should talking to the 100 NPCs be locations?
+	"""
+	display_name = "NPCSanity"
+
+class IncludeDLC(Toggle):
+	"""
+	Should the DLC stages be included?
+	Requires the DLC to be installed and the DLC Stage Gates mod to be active
+	https://gamebanana.com/mods/579111
+	"""
+	display_name = "Include DLC"
 
 class TrapChance(Range):
 	"""
@@ -156,15 +180,18 @@ class SWAOptions(PerGameCommonOptions):
 	act_items: ActItems
 	include_day: IncludeDay
 	include_night: IncludeNight
+#	include_dlc: IncludeDLC
 #	act_shuffle: ActShuffle
 	random_act_levels: RandomizeMedalRequirements
-	medal_items: MedalItems
 	chaos_emeralds: ChaosEmeralds
 	shuffle_currencies: ShuffleCurrencies
 	shopsanity: EnableShop
 	shuffle_souvenirs: ShuffleSouvenirs
 	missionsanity: EnableMissions
-	shuffle_mission_items: ShuffleMissionItems
+	shuffle_mission_relics: ShuffleMissionRelics
+	shuffle_mission_gifts: ShuffleMissionGifts
 	medalsanity: MedalSanity
+	medal_items: MedalItems
 	mediasanity: MediaSanity
+	npcsanity: NPCSanity
 	trap_chance: TrapChance

@@ -13,6 +13,8 @@
 #include <ui/message_window.h>
 #include <user/config.h>
 
+#include <kernel/heap.h>
+
 #include "apshared.h"
 
 namespace SWAAP {
@@ -199,6 +201,7 @@ void ArchipelagoManager::Update(double dt, PPCContext& ctx, uint8_t* base) {
 	elapsed += dt;
 	if (elapsed > 1) {
 		elapsed -= 1;
+		UpdateSouvenirs();
 		if (std::filesystem::exists(dataPath) && hasInit) {
 			isDebug = true;
 			auto curStat = std::filesystem::last_write_time(dataPath);
@@ -291,11 +294,29 @@ void ArchipelagoManager::Update(double dt, PPCContext& ctx, uint8_t* base) {
 					case AIR_BOOST_SHOES: imgID = 43; break;
 					case LIGHT_DASH_SHOES: imgID = 44; break;
 					case PROGRESSIVE_SOUVENIR: imgID = 75; break;
+					case UNCANNY_CAMERA: imgID = 54; break;
+					case PROGRESSIVE_TEA:
+					case MAIDEN_STATUE:
+					case PICKMEUP:
+					case CRYSTAL_BALL:
+						imgID = 78; break;
+					case PROGRESSIVE_GIFT:
+					case PRETTY_BOUQUET:
+					case OLD_NECKLACE:
+					case LOVELY_RING:
+					case ZONSHEN_MEDICINE:
+						imgID = 81; break;
+					case PITCH_NUTS:
+					case SUNDAE_SUPREME:
+					case BROILED_IBANGA:
+					case CANNED_HORROR:
+						imgID = 50; break;
 					default: break;
 				}
 				if (castMsg->item.starts_with("Act Unlock")) imgID = 79;
 				if (castMsg->item.starts_with("Hub Unlock")) imgID = 51;
 				if (castMsg->item.ends_with("Currency")) imgID = 81;
+				if (castMsg->item.ends_with("Dictionary")) imgID = 49;
 				if (castMsg->sendPlayer == slot) {
 					DisplayMessage(RECV_ITEM, castMsg->item, imgID);
 				} else {
@@ -371,9 +392,29 @@ static int souvenirIndices[] = {
 	71,72,73,74,75,
 	81,82,83,84,85
 };
+static int teaIndices[] = {
+	123, 124, 125, 126, 127, 128, 129
+};
+static int giftIndices[] = {
+	151, 152, 153, 150, 136
+};
+static std::map<int, int> itemToInv = {
+	{MAIDEN_STATUE, 117},
+	{PICKMEUP, 134},
+	{CRYSTAL_BALL, 137},
+	{PRETTY_BOUQUET, 132},
+	{OLD_NECKLACE, 149},
+	{LOVELY_RING, 130},
+	{ZONSHEN_MEDICINE, 135},
+	{PITCH_NUTS, 6},
+	{SUNDAE_SUPREME, 5},
+	{BROILED_IBANGA, 26},
+	{CANNED_HORROR, 48}
+};
 void ArchipelagoManager::UpdateSouvenirs() {
 	auto appdoc = SWA::CApplicationDocument::GetInstance();
 	auto save = (SaveData*)appdoc->m_pMember->m_spGameParameter->m_pSaveData.get();
+	if (!itemState[UNCANNY_CAMERA]) save->flashesLeft = 0;
 	for (int i = 0; i < 45; i++) {
 		InventoryItem souvenir = save->inventory[souvenirIndices[i]];
 		souvenir.bits &= ~0x3;
@@ -381,6 +422,22 @@ void ArchipelagoManager::UpdateSouvenirs() {
 		else souvenir.count = 0;
 		if (souvenir.bits & 0x30) souvenir.count = 0;
 		save->inventory[souvenirIndices[i]] = souvenir;
+	}
+	for (int i = 0; i < 7; i++) {
+		InventoryItem tea = save->inventory[teaIndices[i]];
+		if (i < ArchipelagoManager::itemState[PROGRESSIVE_TEA]) tea.count = 1;
+		else tea.count = 0;
+		save->inventory[teaIndices[i]] = tea;
+	}
+	for (int i = 0; i < 7; i++) {
+		InventoryItem gift = save->inventory[giftIndices[i]];
+		if (i < ArchipelagoManager::itemState[PROGRESSIVE_GIFT]) gift.count = 1;
+		else gift.count = 0;
+		save->inventory[giftIndices[i]] = gift;
+	}
+	for (auto i = itemToInv.begin(); i != itemToInv.end(); i++) {
+		if (!itemState[i->first]) save->inventory[i->second].count = 0;
+		else save->inventory[i->second].count = 1;
 	}
 }
 
@@ -406,8 +463,8 @@ void ArchipelagoManager::ItemRecvCallback(int64_t item, bool notify) {
 	
 	switch (item) {
 		case THE_WORLD_REPAIRED: AP_StoryComplete(); break;
-		case PROGRESSIVE_SOUVENIR: UpdateSouvenirs(); break;
 	}
+	UpdateSouvenirs();
 }
 
 void ArchipelagoManager::LocationCheckCallback(int64_t location) {
@@ -491,6 +548,42 @@ void ArchipelagoManager::ConnectToArchipelago() {
 	connectAttempt = true;
 }
 
+}
+
+static void quickReverseClass(uint32_t addr, uint32_t size) {
+	uint8_t* base = g_memory.base;
+	for (int i = 0; i < size/4; i++) {
+		uint32_t ptr = PPC_LOAD_U32(addr + (i * 4));
+		printf("%08x: %08x ", addr + (i * 4), ptr);
+		if (ptr < 0x10000 || ptr > 0xFFFF7000) {
+			printf("\n");
+			continue;
+		}
+		xpointer<char> str;
+		str.ptr = ptr;
+
+		if ((ptr & 0xFE000000) == 0x82000000) {
+			printf("vtable ");
+			auto fileBase = (const char*)MmGetHostAddress(ptr);
+			while (strncmp(fileBase, ".cpp", 4) != 0) fileBase--;
+			while (strncmp(fileBase, "D:\\", 3) != 0) fileBase--;
+			printf("%s ", fileBase);
+		}
+		if ((PPC_LOAD_U32(ptr) & 0xFE000000) == 0x82000000 && (ptr & 0xFE000000) != 0x82000000) {
+			printf("ptr to ");
+			auto fileBase = (const char*)MmGetHostAddress(PPC_LOAD_U32(ptr));
+			while (strncmp(fileBase, ".cpp", 4) != 0) fileBase--;
+			while (strncmp(fileBase, "D:\\", 3) != 0) fileBase--;
+			printf("%s ", fileBase);
+		}
+
+		while (true) {
+			if (*str.get() == 0 || *str.get() & 0x80) break;
+			printf("%c", *str.get());
+			str.ptr = str.ptr + 1;
+		}
+		printf("\n");
+	}
 }
 
 // Shoe Patch
@@ -634,6 +727,135 @@ void SWA_AP_HubRandoMidAsmHook(PPCRegister& r29, PPCRegister& r30) {
 			case HUB_UNLOCK_EGGMANLAND: SWAAP::FlagManager::SetListFlag("eFlag_Sunafkin_Country", "EggManBase"); break;
 		}
 	}
+}
+
+PPC_FUNC_IMPL(__imp__sub_8237A160);
+PPC_FUNC(sub_8237A160) {
+	printf("r3: %08x, r4: %08x, r5: %08x, r6: %08x, r7: %08x\n", ctx.r3.u32, ctx.r4.u32, ctx.r5.u32, ctx.r6.u32, ctx.r7.u32);
+	__imp__sub_8237A160(ctx, base);
+}
+
+// Runs when looking at an NPC
+
+static const std::map<std::string, int> npcToDict = {
+	{"Sunafkin", 0},
+	{"Kyoju", 0},
+	{"Gregrus", APOTOS_DICTIONARY},
+	{"Icecream", APOTOS_DICTIONARY},
+	{"HotdogMyk", APOTOS_DICTIONARY},
+	{"Sandra", APOTOS_DICTIONARY},
+	{"Arex", APOTOS_DICTIONARY},
+	{"Eric", APOTOS_DICTIONARY},
+	{"Anastsia", APOTOS_DICTIONARY},
+	{"Fatima", SHAMAR_DICTIONARY},
+	{"Miros", 0},
+	{"Quwod", MAZURI_DICTIONARY},
+	{"HotdogAfr", MAZURI_DICTIONARY},
+	{"Kuwmi", MAZURI_DICTIONARY},
+	{"Ana", MAZURI_DICTIONARY},
+	{"Guwek", MAZURI_DICTIONARY},
+	{"Yawa", MAZURI_DICTIONARY},
+	{"Esee", MAZURI_DICTIONARY},
+	{"Yaya", MAZURI_DICTIONARY},
+	{"CofyStore", 0},
+	{"Assist", SPAGONIA_DICTIONARY},
+	{"Dnyz", SPAGONIA_DICTIONARY},
+	{"Mauro", SPAGONIA_DICTIONARY},
+	{"Rouks", SPAGONIA_DICTIONARY},
+	{"Nataria", SPAGONIA_DICTIONARY},
+	{"Chicho", SPAGONIA_DICTIONARY},
+	{"Erio", SPAGONIA_DICTIONARY},
+	{"Rutia", SPAGONIA_DICTIONARY},
+	{"Makantnio", SPAGONIA_DICTIONARY},
+	{"Raimond", SPAGONIA_DICTIONARY},
+	{"Riry", SPAGONIA_DICTIONARY},
+	{"HotdogEuc", SPAGONIA_DICTIONARY},
+	{"Otto", SPAGONIA_DICTIONARY},
+	{"Federica", SPAGONIA_DICTIONARY},
+	{"Franko", SPAGONIA_DICTIONARY},
+	{"Aida", SPAGONIA_DICTIONARY},
+	{"Dadid", SPAGONIA_DICTIONARY},
+	{"Dora", SPAGONIA_DICTIONARY},
+	{"Balbara", SPAGONIA_DICTIONARY},
+	{"Jiji", SPAGONIA_DICTIONARY},
+	{"Ipporita", SPAGONIA_DICTIONARY},
+	{"Ilma", SPAGONIA_DICTIONARY},
+	{"Boss", EMPIRE_CITY_DICTIONARY},
+	{"Josef", 0},
+	{"Urusure", 0},
+	{"Yaripeka", HOLOSKA_DICTIONARY},
+	{"Sarianna", HOLOSKA_DICTIONARY},
+	{"Yarisure", HOLOSKA_DICTIONARY},
+	{"Marketa", HOLOSKA_DICTIONARY},
+	{"HotdogSnw", HOLOSKA_DICTIONARY},
+	{"Zonshen", CHUNNAN_DICTIONARY},
+	{"Chun", CHUNNAN_DICTIONARY},
+	{"Erin", CHUNNAN_DICTIONARY},
+	{"Warrin", CHUNNAN_DICTIONARY},
+	{"Rin", CHUNNAN_DICTIONARY},
+	{"Shuifon", CHUNNAN_DICTIONARY},
+	{"Jinrin", CHUNNAN_DICTIONARY},
+	{"Brenda", EMPIRE_CITY_DICTIONARY},
+	{"HotdogChn", CHUNNAN_DICTIONARY},
+	{"Wan", 0},
+	{"Rania", SHAMAR_DICTIONARY},
+	{"Dina", SHAMAR_DICTIONARY},
+	{"Rabib", SHAMAR_DICTIONARY},
+	{"Shady", SHAMAR_DICTIONARY},
+	{"Erhan", SHAMAR_DICTIONARY},
+	{"Fzul", SHAMAR_DICTIONARY},
+	{"Utoba", SHAMAR_DICTIONARY},
+	{"Ifsan", SHAMAR_DICTIONARY},
+	{"Said", SHAMAR_DICTIONARY},
+	{"Imarn", SHAMAR_DICTIONARY},
+	{"Sdoky", SHAMAR_DICTIONARY},
+	{"Ratif", SHAMAR_DICTIONARY},
+	{"Safa", SHAMAR_DICTIONARY},
+	{"Yasmin", SHAMAR_DICTIONARY},
+	{"Zena", SHAMAR_DICTIONARY},
+	{"Ufid", SHAMAR_DICTIONARY},
+	{"Msaid", SHAMAR_DICTIONARY},
+	{"Raira", SHAMAR_DICTIONARY},
+	{"HotdogPtr", SHAMAR_DICTIONARY},
+	{"Ara", 0},
+	{"Amy", 0},
+	{"Tails", 0},
+	{"HotdogNyc", EMPIRE_CITY_DICTIONARY},
+	{"Defbig", EMPIRE_CITY_DICTIONARY},
+	{"Charz", EMPIRE_CITY_DICTIONARY},
+	{"Luimontn", EMPIRE_CITY_DICTIONARY},
+	{"Lilanne", EMPIRE_CITY_DICTIONARY},
+	{"Riz", EMPIRE_CITY_DICTIONARY},
+	{"Rbart", 0},
+	{"Rambrs", APOTOS_DICTIONARY},
+	{"Thianchai", ADABAT_DICTIONARY},
+	{"Rudi", ADABAT_DICTIONARY},
+	{"Jamal", ADABAT_DICTIONARY},
+	{"Nagi", ADABAT_DICTIONARY},
+	{"HotdogSea", ADABAT_DICTIONARY},
+	{"Keeo", 0},
+	{"EfighterA", EGGMANLAND_DICTIONARY},
+	{"EfighterB", 0},
+	{"EfighterC", EGGMANLAND_DICTIONARY},
+	{"HotdogEgb", EGGMANLAND_DICTIONARY},
+};
+
+PPC_FUNC_IMPL(__imp__sub_829664B8);
+PPC_FUNC(sub_829664B8) {
+	bool npcLocked = !PPC_LOAD_U8(PPC_LOAD_U32(ctx.r3.u32 + 0xE4) + 437);
+	xpointer<const char> xnpcName;
+	xnpcName.ptr=PPC_LOAD_U32(ctx.r3.u32 + 0x21C);
+	std::string npcName = xnpcName.get();
+
+	if (npcToDict.contains(npcName)) {
+		int dictItem = npcToDict.at(npcName);
+		if (SWAAP::ArchipelagoManager::itemState[dictItem] || !dictItem) npcLocked = false;
+	}
+
+	if (npcLocked) {
+		GuestToHostFunction<void>(sub_8296BC60, ctx.r3.u32, ctx.r3.u32); // Message contents don't appear to matter, just pass a valid pointer
+	}
+	__imp__sub_829664B8(ctx, base);
 }
 
 // Entrance Activation

@@ -50,12 +50,16 @@ class SWAWorld(World):
 		self.medal_items = self.options.medal_items.value
 
 		self.shuffle_souvenirs = self.options.shuffle_souvenirs.value
+		self.shuffle_mission_relics = self.options.shuffle_mission_relics.value
+		self.shuffle_mission_gifts = self.options.shuffle_mission_gifts.value
 		
 		if not self.options.include_day.value:
 			self.location_state.removed_groups += ["Day Locations"]
 		self.location_state.include_day = self.options.include_day.value
 		if not self.options.include_night.value:
 			self.location_state.removed_groups += ["Night Locations"]
+#		if not self.options.include_dlc.value:
+#			self.location_state.removed_groups += ["DLC Stages"]
 		self.location_state.include_night = self.options.include_night.value
 		if not self.options.shopsanity.value:
 			self.location_state.removed_groups += ["Shops"]
@@ -70,12 +74,19 @@ class SWAWorld(World):
 			self.location_state.sanities += ["Medals"]
 		if self.options.mediasanity:
 			self.location_state.sanities += ["Media"]
+		if self.options.npcsanity:
+			self.location_state.sanities += ["NPCs"]
 		if self.options.shopsanity.value == 1:
 			self.location_state.sanities += ["Souvenirs"]
 		if self.options.shopsanity.value == 2:
 			self.location_state.sanities += ["Shop Items"]
+		if self.options.missionsanity.value == 2:
+			self.location_state.sanities += ["Town Missions"]
 		
-		self.free_hub = self.random.choice((
+		self.has_sphere_zero = False
+		if "Medals" in self.location_state.sanities: self.has_sphere_zero = True
+		if "Media" in self.location_state.sanities: self.has_sphere_zero = True
+		hub_list = [
 			HUB_UNLOCK_APOTOS,
 			HUB_UNLOCK_MAZURI,
 			HUB_UNLOCK_SPAGONIA,
@@ -83,7 +94,9 @@ class SWAWorld(World):
 			HUB_UNLOCK_CHUNNAN,
 			HUB_UNLOCK_SHAMAR,
 			HUB_UNLOCK_ADABAT
-		))
+		]
+		if self.has_sphere_zero: hub_list.append(HUB_UNLOCK_EMPIRE_CITY)
+		self.free_hub = self.random.choice(hub_list)
 		
 		self.location_state.regen = False
 		re_gen_passthrough = getattr(self.multiworld, "re_gen_passthrough", {})
@@ -95,6 +108,8 @@ class SWAWorld(World):
 			self.location_state.sanities = slot_data["sanities"]
 			self.location_state.act_levels = slot_data["act_levels"]
 			self.location_state.goal_stage = slot_data["goal_stage"]
+			self.shuffle_mission_gifts = slot_data["shuffle_mission_gifts"]
+			self.shuffle_mission_relics = slot_data["shuffle_mission_relics"]
 			if "removed_groups" in slot_data:
 				self.location_state.removed_groups = slot_data["removed_groups"]
 				self.location_state.include_day = not "Day Locations" in slot_data["removed_groups"]
@@ -105,10 +120,15 @@ class SWAWorld(World):
 				self.location_state.include_night = 1
 			
 			self.location_state.regen = True
+			self.has_sphere_zero = False
+			if "Medals" in self.location_state.sanities: self.has_sphere_zero = True
+			if "Media" in self.location_state.sanities: self.has_sphere_zero = True
 			return
 		
 		num_unfilled = self.location_state.get_location_count(self) - 1
 		num_item = len(iname_groups["Hubs"])-1
+		num_item += 10 # Relics
+		num_item += 9 # Gifts
 		if self.item_state.chaos_emeralds: num_item += len(iname_groups["Emeralds"])
 		if self.act_items: num_item += len(iname_groups["Acts"])
 		if self.medal_items: num_item += 400 # 200 Sun, 200 Moon
@@ -116,6 +136,8 @@ class SWAWorld(World):
 		if (not "Shops" in self.location_state.removed_groups) and self.item_state.shuffle_currencies: num_item += len(iname_groups["Currencies"])
 		if self.location_state.include_day: num_item += len(iname_groups["Shoes"])
 		if self.shuffle_souvenirs: num_item += 45
+		if (not self.location_state.include_day) and (not self.location_state.include_night):
+			raise OptionError("Day and night are both off!")
 
 		while num_item > num_unfilled:
 			if self.medal_items:
@@ -158,6 +180,8 @@ class SWAWorld(World):
 			"goal_stage": self.location_state.goal_stage,
 			"act_levels": self.location_state.act_levels,
 			"act_items": self.act_items,
+			"shuffle_mission_gifts": self.shuffle_mission_gifts,
+			"shuffle_mission_relics": self.shuffle_mission_relics,
 			"medal_items": self.medal_items
 		}
 

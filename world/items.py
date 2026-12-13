@@ -13,11 +13,14 @@ from .apshared import *
 class SWAItem(Item):
 	game = apshared["game"]
 
+from .locations import vanilla_relics, vanilla_gifts
+
 class ItemState:
 	def __init__(self):
 		self.item_class = {}
 		self.chaos_emeralds = 0
 		self.shuffle_currencies = 1
+		self.shuffle_dictionaries = 1
 		self.trap_chance = 0
 		for item in apshared["items"]:
 			self.item_class[item["name"]] = item["classif"]
@@ -47,6 +50,29 @@ class ItemState:
 				else:
 					precollect.append(i)
 
+		dicts_exist = False
+		for sanity in ("NPCs", "Town Missions", "Mission Gifts", "Mission Items"):
+			if sanity in world.location_state.sanities:
+				dicts_exist = True
+		if dicts_exist:
+			itempool.append(world.create_item(UNCANNY_CAMERA))
+			itempool.append(world.create_item(PITCH_NUTS))
+			itempool.append(world.create_item(SUNDAE_SUPREME))
+			itempool.append(world.create_item(BROILED_IBANGA))
+			itempool.append(world.create_item(CANNED_HORROR))
+			for i in item_name_groups["Dictionaries"]:
+				if self.shuffle_dictionaries:
+					itempool.append(world.create_item(i))
+				else:
+					precollect.append(i)
+		
+		if world.shuffle_mission_gifts:
+			for gift in vanilla_gifts:
+				itempool.append(world.create_item(gift[1]))
+		if world.shuffle_mission_relics:
+			for relic in vanilla_relics:
+				itempool.append(world.create_item(relic[1]))
+		
 		if world.shuffle_souvenirs:
 			for i in range(45):
 				itempool.append(world.create_item(PROGRESSIVE_SOUVENIR))
@@ -70,10 +96,17 @@ class ItemState:
 			for i in item_name_groups["Hubs"]:
 				if i == world.free_hub: precollect.append(i)
 				else: itempool.append(world.create_item(i))
-		
+
+		free_stages = []
+		if not world.has_sphere_zero:
+			for i in world.location_state.free_stages:
+				free_stages.append(f"Act Unlock: {i}")
 		if world.act_items:
 			for i in item_name_groups["Acts"]:
-				itempool.append(world.create_item(i))
+				if i in free_stages:
+					precollect.append(i)
+				else:
+					itempool.append(world.create_item(i))
 		
 		num_unfilled = len(world.multiworld.get_unfilled_locations(world.player))
 		num_filler = num_unfilled - len(itempool)

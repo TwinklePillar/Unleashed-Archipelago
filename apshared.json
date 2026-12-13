@@ -23,6 +23,22 @@
 		{"name": "White Chaos Emerald", "item_classif": "progression_skip_balancing", "group": "Emeralds"},
 
 		{"name": "Progressive Souvenir", "item_classif": "progression", "group": "Souvenirs"},
+		{"name": "Uncanny Camera", "item_classif": "progression"},
+		{"name": "Progressive Tea", "item_classif": "progression", "group": "Mission Items"},
+		{"name": "Maiden Statue", "item_classif": "progression", "group": "Mission Items"},
+		{"name": "Pick-Me-Up", "item_classif": "progression", "group": "Mission Items"},
+		{"name": "Crystal Ball", "item_classif": "progression", "group": "Mission Items"},
+		
+		{"name": "Progressive Gift", "item_classif": "progression", "group": "Mission Items"},
+		{"name": "Pretty Bouquet", "item_classif": "progression", "group": "Mission Items"},
+		{"name": "Old Necklace", "item_classif": "progression", "group": "Mission Items"},
+		{"name": "Lovely Ring", "item_classif": "progression", "group": "Mission Items"},
+		{"name": "Zonshen Medicine", "item_classif": "progression", "group": "Mission Items"},
+
+		{"name": "Pitch Nuts", "item_classif": "progression", "group": "Mission Items"},
+		{"name": "Sundae Supreme", "item_classif": "progression", "group": "Mission Items"},
+		{"name": "Broiled Ibanga", "item_classif": "progression", "group": "Mission Items"},
+		{"name": "Canned Horror", "item_classif": "progression", "group": "Mission Items"},
 
 		{"name": "Extra Life", "item_classif": "filler", "group": "Junk"},
 		{"name": "20 Experience", "item_classif": "filler", "group": "Junk", "const_name": "EXPERIENCE_20"},
@@ -34,7 +50,12 @@
 
 		{"name": "Reverse Trap", "item_classif": "trap", "group": "Traps"},
 		{"name": "Slow Trap", "item_classif": "trap", "group": "Traps"},
-		{"name": "Fast Trap", "item_classif": "trap", "group": "Traps"}
+		{"name": "Fast Trap", "item_classif": "trap", "group": "Traps"},
+		{"name": "Ice Trap", "item_classif": "trap"},
+		{"name": "Tutorial Trap", "item_classif": "trap"},
+		{"name": "SFX Trap", "item_classif": "trap"},
+		{"name": "Cutscene Trap", "item_classif": "trap"},
+		{"name": "QTE Trap", "item_classif": "trap"}
 	],
 	"metagroups": {
 		"Sun Medals": ["Medals"],
@@ -47,7 +68,10 @@
 
 		"Shop Items": ["Shops"],
 		"Souvenirs": ["Shop Items"],
-		"Mission Items": ["Missions"],
+		"Town Missions": ["Missions"],
+
+		"Mission Relics": ["Mission Items"],
+		"Mission Gifts": ["Mission Items"],
 		
 		"Mission Sun Medals": ["Sun Medals", "Missions", "Mission Medals"],
 		"Mission Moon Medals": ["Moon Medals", "Missions", "Mission Medals"],
@@ -68,6 +92,8 @@
 		"Night Main": ["Main Stages", "Night Stages", "Stages"],
 		"Day Boss": ["Bosses", "Day Stages", "Stages"],
 		"Night Boss": ["Bosses", "Night Stages", "Stages"],
+		"Day DLC": ["DLC Stages", "Day Stages", "Stages"],
+		"Night DLC": ["DLC Stages", "Night Stages", "Stages"],
 		"Goal Stage": ["Stages"]
 	},
 	"souvenirs": {
@@ -91,7 +117,10 @@
 		"45": {"name": "Video Tape #52", "sanity": "Tapes", "inventory": 351}
 	},
 	"stages": [
-		{"name": "World Map", "type": "Hub", "evil": -1, "checks": [], "sub": []},
+		{"name": "World Map", "type": "Hub", "evil": -1, "checks": [
+			{"name": "Talk to Wentos", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_Sunafkin", "req": []},
+			{"name": "Talk to Professor Pickle", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_Kyoju", "req": []}
+		], "sub": []},
 		{"name": "Apotos Hub", "type": "Hub", "evil": -1, "checks": [
 			{"name": "Town - Moon Medal #1", "sanity": "Moon Medals", "stage": 60010, "moon": 0, "evil": 0, "req": []},
 			{"name": "Town - Moon Medal #2", "sanity": "Moon Medals", "stage": 60010, "moon": 1, "evil": 0, "req": []},
@@ -120,8 +149,31 @@
 			{"name": "Wentos - Cookie", "sanity": "Shop Items", "stage": 60000, "inventory": 106, "req": ["Apotos Currency"]},
 			{"name": "Wentos - Art Book #55", "sanity": "Shop Books", "inventory": 283, "req": ["Apotos Currency"]},
 			{"name": "Wentos - Art Book #57", "sanity": "Shop Books", "inventory": 285, "req": ["Apotos Currency"]},
-			
-			{"name": "The Elder's Book - Sun Medal", "sanity": "Mission Sun Medals", "stage": 61750, "sun": 0, "evil": 1, "req": []},
+
+			{"name": "Talk to Gregorios", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_Gregrus", "req": ["Apotos Dictionary"]},
+			{"name": "Talk to The Ice Cream Man", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_Icecream", "req": ["Apotos Dictionary"]},
+			{"name": "Talk to Don Fachio", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_HotdogMyk", "req": ["Apotos Dictionary"]},
+			{"name": "Talk to Sandra", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_Sandra", "req": ["Apotos Dictionary"]},
+			{"name": "Talk to Alexis", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_Arex", "req": ["Apotos Dictionary"]},
+			{"name": "Talk to Eric", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_Eric", "req": ["Apotos Dictionary"]},
+			{"name": "Talk to Anastasia", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_Anastsia", "req": ["Apotos Dictionary"]},
+			{"name": "Talk to Sammar", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_Fatima", "req": ["Shamar Dictionary"]},
+			{"name": "Talk to Surfside Seagull Sundries", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_Miros", "req": []},
+
+			{"name": "Exorcise Sammar", "sanity": "Town Missions", "iFlag_Fatima": 10, "evil": 1, "req": ["Uncanny Camera", "Shamar Dictionary"]},
+			{"name": "Exorcise The Ice Cream Man", "sanity": "Town Missions", "iFlag_Icecream": 10, "evil": 1, "req": ["Uncanny Camera", "Apotos Dictionary"]},
+			{"name": "Exorcise Gregorios", "sanity": "Town Missions", "iFlag_Gregrus": 10, "evil": 1, "req": ["Uncanny Camera", "Apotos Dictionary"]},
+			{"name": "The Elder's Doubt", "sanity": "Town Missions", "iFlag_Gregrus": 20, "evil": 1, "req": ["Exorcise Gregorios"]},
+			{"name": "The Elder's Plan", "sanity": "Town Missions", "iFlag_Gregrus": 30, "evil": 1, "req": ["The Elder's Doubt"]},
+			{"name": "The Elder's Book", "sanity": "Town Missions", "iFlag_Gregrus": 40, "evil": 1, "req": ["The Elder's Plan"]},
+			{"name": "The Elder's Book - Sun Medal", "sanity": "Mission Sun Medals", "stage": 61750, "sun": 0, "evil": 1, "req": ["The Elder's Plan"]},
+			{"name": "The Elder's Trial", "sanity": "Town Missions", "iFlag_Gregrus": 50, "evil": 1, "req": ["The Elder's Book", "Maiden Statue"]},
+			{"name": "Quiz Lady 1", "sanity": "Town Missions", "bFlag": "bFlag_Mission_Move_30_10", "req": ["Apotos Dictionary"]},
+			{"name": "Boss's Heart", "sanity": "Town Missions", "iFlag_Boss": 60, "req": ["Charming Girl", "Gift2"]},
+			{"name": "Ippolita Gift", "sanity": "Mission Gifts", "inventory": 153, "req": ["Charming Girl"]},
+			{"name": "Tip Top Tea 4", "sanity": "Town Missions", "iFlag_Said": 46, "req": ["Tip Top Tea 3", "Blue Tea"]},
+
+			{"name": "Pretty Bouquet", "sanity": "Mission Gifts", "inventory": 133, "req": ["Elio's Loss"]},
 			
 			{"name": "ETF - Moon Medal #1", "sanity": "Moon Medals", "stage": 60020, "moon": 0, "req": []},
 			{"name": "ETF - Moon Medal #2", "sanity": "Moon Medals", "stage": 60020, "moon": 1, "req": []},
@@ -130,7 +182,9 @@
 			{"name": "ETF - Record #4", "sanity": "Records", "inventory": 170, "req": []},
 			{"name": "ETF - Record #59", "sanity": "Records", "inventory": 225, "req": []},
 			{"name": "ETF - Art Book #21", "sanity": "Books", "inventory": 249, "req": []},
-			{"name": "ETF - Art Book #25", "sanity": "Books", "inventory": 253, "req": []}
+			{"name": "ETF - Art Book #25", "sanity": "Books", "inventory": 253, "req": []},
+			{"name": "ETF - Maiden Statue", "sanity": "Mission Relics", "inventory": 118, "req": []},
+			{"name": "ETF - Blue Tea", "sanity": "Mission Relics", "inventory": 127, "req": []}
 		], "sub": [
 			{"stage": "Windmill Isle Day Act 1", "evil": 0, "level": 1, "req": []},
 			{"stage": "Windmill Isle Day Act 2", "evil": 0, "level": 1, "req": []},
@@ -231,13 +285,33 @@
 			{"name": "Wentos - Record #58", "sanity": "Shop Records", "inventory": 224, "req": ["Mazuri Currency"]},
 			{"name": "Wentos - Art Book #56", "sanity": "Shop Books", "inventory": 284, "req": ["Mazuri Currency"]},
 			{"name": "Wentos - Chao Chugger", "sanity": "Shop Items", "stage": 10000, "inventory": 92, "req": ["Mazuri Currency"]},
+
+			{"name": "Talk to Kwod", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_Quwod", "req": ["Mazuri Dictionary"]},
+			{"name": "Talk to Don Fachio", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_HotdogAfr", "req": ["Mazuri Dictionary"]},
+			{"name": "Talk to Kwami", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_Kuwmi", "req": ["Mazuri Dictionary"]},
+			{"name": "Talk to Ana", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_Ana", "req": ["Mazuri Dictionary"]},
+			{"name": "Talk to Gwek", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_Guwek", "req": ["Mazuri Dictionary"]},
+			{"name": "Talk to Yawa", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_Yawa", "req": ["Mazuri Dictionary"]},
+			{"name": "Talk to Essie", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_Esee", "req": ["Mazuri Dictionary"]},
+			{"name": "Talk to Yaya", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_Yaya", "req": ["Mazuri Dictionary"]},
+			{"name": "Talk to Treeshade", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_Cofy", "req": []},
+
+			{"name": "Quiz Lady 2", "sanity": "Town Missions", "bFlag": "bFlag_Mission_Move_30_20", "req": ["Quiz Lady 1"]},
+			{"name": "Tip Top Tea 3", "sanity": "Town Missions", "iFlag_Said": 36, "req": ["Tip Top Tea 2", "Turquoise Tea"]},
 			
-			{"name": "Spooky Shadows - Moon Medal", "sanity": "Mission Moon Medals", "stage": 10730, "moon": 0, "evil": 0, "req": []},
-			{"name": "Run Yaya Run - Sun Medal", "sanity": "Mission Sun Medals", "stage": 11750, "sun": 0, "evil": 1, "req": []},
-			{"name": "Final Exam - Sun Medal", "sanity": "Mission Sun Medals", "stage": 11770, "sun": 0, "evil": 1, "req": [
-				"Hub Unlock: Spagonia",
-				"Hub Unlock: Shamar"
-			]},
+			{"name": "Exorcise Kwami", "sanity": "Town Missions", "iFlag_Kuwmi": 10, "evil": 1, "req": ["Uncanny Camera", "Mazuri Dictionary"]},
+			{"name": "Before the Ritual", "sanity": "Town Missions", "iFlag_Kuwmi": 40, "req": ["Uncanny Camera", "Mazuri Dictionary"]},
+			{"name": "Spooky Shadows", "sanity": "Town Missions", "iFlag_Kuwmi": 50, "req": ["Uncanny Camera", "Mazuri Dictionary"]},
+			{"name": "Spooky Shadows - Moon Medal", "sanity": "Mission Moon Medals", "stage": 10730, "moon": 0, "evil": 0, "req": ["Uncanny Camera", "Mazuri Dictionary"]},
+			{"name": "Run Yaya Run", "sanity": "Town Missions", "iFlag_Esee": 20, "req": ["Mazuri Dictionary"]},
+			{"name": "Run Yaya Run - Sun Medal", "sanity": "Mission Sun Medals", "stage": 11750, "sun": 0, "evil": 1, "req": ["Mazuri Dictionary"]},
+			{"name": "Yaya's Request", "sanity": "Town Missions", "iFlag_Esee": 25, "req": ["Run Yaya Run", "Sundae Supreme"]},
+			{"name": "Ana's Dream 1", "sanity": "Town Missions", "iFlag_Ana": 10, "req": ["Mazuri Dictionary"]},
+			{"name": "Elder's Call", "sanity": "Town Missions", "iFlag_Ana": 70, "req": ["Heir Wanted"]},
+			{"name": "Final Exam - Sun Medal", "sanity": "Mission Sun Medals", "stage": 11770, "sun": 0, "evil": 1, "req": ["Elder's Call"]},
+			{"name": "Final Exam", "sanity": "Town Missions", "iFlag_Ana": 80, "req": ["Elder's Call"]},
+			{"name": "Charming Girl", "sanity": "Town Missions", "iFlag_Boss": 30, "req": ["Hub Unlock: Spagonia", "Empire City Dictionary", "Spagonia Dictionary", "Gift1"]},
+			{"name": "Ippolita Gift", "sanity": "Mission Gifts", "inventory": 152, "req": ["Hub Unlock: Spagonia", "Empire City Dictionary", "Spagonia Dictionary"]},
 
 			{"name": "ETF - Moon Medal #1", "sanity": "Moon Medals", "stage": 10020, "moon": 0, "req": []},
 			{"name": "ETF - Moon Medal #2", "sanity": "Moon Medals", "stage": 10020, "moon": 1, "req": []},
@@ -246,7 +320,8 @@
 
 			{"name": "ETF - Record #42", "sanity": "Records", "inventory": 208, "req": []},
 			{"name": "ETF - Record #43", "sanity": "Records", "inventory": 209, "req": []},
-			{"name": "ETF - Art Book #38", "sanity": "Books", "inventory": 266, "req": []}
+			{"name": "ETF - Art Book #38", "sanity": "Books", "inventory": 266, "req": []},
+			{"name": "ETF - Turquoise Tea", "sanity": "Mission Relics", "inventory": 126, "req": []}
 		], "sub": [
 			{"stage": "Savannah Citadel Day Act 1", "evil": 0, "level": 1, "req": []},
 			{"stage": "Savannah Citadel Day Act 2", "evil": 0, "level": 3, "req": []},
@@ -367,11 +442,53 @@
 
 			{"name": "Wentos - Spagonian Glass", "sanity": "Souvenirs", "stage": 50000, "inventory": 15, "req": ["Spagonia Currency"]},
 			{"name": "Wentos - Pizza", "sanity": "Shop Items", "stage": 50000, "inventory": 19, "req": ["Spagonia Currency"]},
+
+			{"name": "Talk to Professor Pickle's Assistant", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_Assist", "req": ["Spagonia Dictionary"]},
+			{"name": "Talk to Denise", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_Dnyz", "req": ["Spagonia Dictionary"]},
+			{"name": "Talk to Mauro", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_Mauro", "req": ["Spagonia Dictionary"]},
+			{"name": "Talk to Lucas", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_Rouks", "req": ["Spagonia Dictionary"]},
+			{"name": "Talk to Natalia", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_Nataria", "req": ["Spagonia Dictionary"]},
+			{"name": "Talk to Ciccio", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_Chicho", "req": ["Spagonia Dictionary"]},
+			{"name": "Talk to Elio", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_Erio", "req": ["Spagonia Dictionary"]},
+			{"name": "Talk to Lucia", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_Rutia", "req": ["Spagonia Dictionary"]},
+			{"name": "Talk to Marcantonio", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_Makantnio", "req": ["Spagonia Dictionary"]},
+			{"name": "Talk to Raimondo", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_Raimond", "req": ["Spagonia Dictionary"]},
+			{"name": "Talk to Lilli", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_Riry", "req": ["Spagonia Dictionary"]},
+			{"name": "Talk to Don Fachio", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_HotdogEuc", "req": ["Spagonia Dictionary"]},
+			{"name": "Talk to Otto", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_Otto", "req": ["Spagonia Dictionary"]},
+			{"name": "Talk to Federica", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_Federica", "req": ["Spagonia Dictionary"]},
+			{"name": "Talk to Franco", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_Franko", "req": ["Spagonia Dictionary"]},
+			{"name": "Talk to Aida", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_Aida", "req": ["Spagonia Dictionary"]},
+			{"name": "Talk to David", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_Dadid", "req": ["Spagonia Dictionary"]},
+			{"name": "Talk to Dora", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_Dora", "req": ["Spagonia Dictionary"]},
+			{"name": "Talk to Barbara", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_Balbara", "req": ["Spagonia Dictionary"]},
+			{"name": "Talk to Gigi", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_Jiji", "req": ["Spagonia Dictionary"]},
+			{"name": "Talk to Ippolita", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_Ipporita", "req": ["Spagonia Dictionary"]},
+			{"name": "Talk to Irma", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_Ilma", "req": ["Spagonia Dictionary"]},
+			{"name": "Talk to Boss", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_Boss", "req": ["Empire City Dictionary"]},
+			{"name": "Talk to Josef's", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_Josef", "req": []},
+
+			{"name": "Exorcise Barbara", "sanity": "Town Missions", "iFlag_Jiji": 30, "evil": 1, "req": ["Uncanny Camera", "Spagonia Dictionary"]},
+			{"name": "Exorcise Aida", "sanity": "Town Missions", "iFlag_Aida": 20, "evil": 1, "req": ["Uncanny Camera", "Spagonia Dictionary"]},
 			
+			{"name": "Quiz Lady 4", "sanity": "Town Missions", "bFlag": "bFlag_Mission_Move_30_40", "req": ["Quiz Lady 3"]},
+			{"name": "Ana's Dream 2", "sanity": "Town Missions", "iFlag_Ana": 20, "req": ["Ana's Dream 1", "Spagonia Dictionary"]},
+			{"name": "Brenda Blurb 2", "sanity": "Town Missions", "bFlag": "bFlag_Mission_Move_50_20", "req": ["Brenda Blurb 1"]},
+			{"name": "Kitchen Lab", "sanity": "Town Missions", "iFlag_Jiji": 40, "req": ["Exorcise Barbara", "Broiled Ibanga", "Canned Horror"]},
+			{"name": "Tower Terror", "sanity": "Town Missions", "iFlag_Makantnio": 30, "req": ["Spagonia Dictionary"]},
+			{"name": "Tower Terror - Moon Medal", "sanity": "Mission Moon Medals", "stage": 50810, "moon": 0, "evil": 0, "req": ["Tower Terror"]},
+			{"name": "Elio's Nights", "sanity": "Town Missions", "iFlag_Chicho": 10, "req": ["Spagonia Dictionary"]},
 			{"name": "Elio's Nights - Sun Medal", "sanity": "Mission Sun Medals", "stage": 51700, "sun": 0, "evil": 1, "req": []},
-			{"name": "Lunch Thief - Moon Medal", "sanity": "Mission Moon Medals", "stage": 50710, "moon": 0, "evil": 0, "req": []},
-			{"name": "Elio's Loss - Moon Medal", "sanity": "Mission Moon Medals", "stage": 50740, "moon": 0, "evil": 0, "req": []},
-			{"name": "Tower Terror - Moon Medal", "sanity": "Mission Moon Medals", "stage": 50810, "moon": 0, "evil": 0, "req": []},
+			{"name": "Dinner Thief", "sanity": "Town Missions", "iFlag_Chicho": 30, "req": ["Elio's Nights"]},
+			{"name": "Dinner Thief - Moon Medal", "sanity": "Mission Moon Medals", "stage": 50710, "moon": 0, "evil": 0, "req": ["Elio's Nights"]},
+			{"name": "A Miffed Mom", "sanity": "Town Missions", "iFlag_Chicho": 40, "req": ["Dinner Thief"]},
+			{"name": "Elio's Loss", "sanity": "Town Missions", "iFlag_Chicho": 50, "req": ["A Miffed Mom"]},
+			{"name": "Elio's Loss - Moon Medal", "sanity": "Mission Moon Medals", "stage": 50740, "moon": 0, "evil": 0, "req": ["A Miffed Mom"]},
+			{"name": "Working Dad", "sanity": "Town Missions", "iFlag_Chicho": 60, "req": ["Elio's Loss", "Pretty Bouquet"]},
+			{"name": "Money Troubles", "sanity": "Town Missions", "iFlag_Chicho": 70, "req": ["Working Dad", "Exorcise Aida", "Lovely Ring", "Old Necklace"]},
+			{"name": "Old Necklace", "sanity": "Mission Gifts", "inventory": 150, "req": ["Working Dad", "Exorcise Aida"]},
+			{"name": "Lovely Ring", "sanity": "Mission Gifts", "inventory": 131, "req": ["Working Dad", "Exorcise Aida", "Old Necklace"]},
+			{"name": "Happy Birthday", "sanity": "Town Missions", "iFlag_Chicho": 70, "req": ["Money Troubles"]},
 
 			{"name": "ETF - Moon Medal #1", "sanity": "Moon Medals", "stage": 50020, "moon": 0, "req": ["Stomping Shoes"]},
 			{"name": "ETF - Moon Medal #2", "sanity": "Moon Medals", "stage": 50020, "moon": 1, "req": ["Stomping Shoes"]},
@@ -490,8 +607,21 @@
 			{"name": "Wentos - Fried Chicken", "sanity": "Shop Items", "stage": 90000, "inventory": 105, "req": ["Holoska Currency"]},
 			{"name": "Feed Chip - Video Tape #58", "sanity": "Shop Tapes", "bFlag": "bFlag_Movie_Tip1", "req": ["Holoska Currency"]},
 
+			{"name": "Talk to Ursule's Trading Post", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_Urusure", "req": []},
+			{"name": "Talk to Jari-Pekka", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_Yaripeka", "req": ["Holoska Dictionary"]},
+			{"name": "Talk to Sarianna", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_Sarianna", "req": ["Holoska Dictionary"]},
+			{"name": "Talk to Jari-Thure", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_Yarisure", "req": ["Holoska Dictionary"]},
+			{"name": "Talk to Marketa", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_Marketa", "req": ["Holoska Dictionary"]},
+			{"name": "Talk to Don Fachio", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_HotdogSnw", "req": ["Holoska Dictionary"]},
+
+			{"name": "Exorcise Jari-Pekka", "sanity": "Town Missions", "iFlag_Yaripeka": 10, "evil": 1, "req": ["Uncanny Camera", "Holoska Dictionary"]},
+			{"name": "A Promise Made", "sanity": "Town Missions", "iFlag_Yaripeka": 20, "req": ["Exorcise Jari-Pekka"]},
 			{"name": "A Promise Made - Sun Medal", "sanity": "Mission Sun Medals", "stage": 91750, "sun": 0, "evil": 1, "req": []},
-			{"name": "Love Is Jerky - Moon Medal", "sanity": "Mission Moon Medals", "stage": 90770, "moon": 0, "shop": 1, "evil": 0, "req": ["Hub Unlock: Apotos", "Apotos Currency"]},
+			{"name": "A Promise More", "sanity": "Town Missions", "iFlag_Yaripeka": 30, "req": ["A Promise Made", "Pitch Nuts"]},
+			{"name": "Love Is Jerky", "sanity": "Town Missions", "iFlag_Yaripeka": 40, "req": ["A Promise More", "Stomping Shoes"]},
+			{"name": "Love Is Jerky - Moon Medal", "sanity": "Mission Moon Medals", "stage": 90770, "moon": 0, "evil": 0, "req": ["A Promise More"]},
+			{"name": "Brenda Blurb 3", "sanity": "Town Missions", "bFlag": "bFlag_Mission_Move_50_30", "req": ["Brenda Blurb 2"]},
+			{"name": "Tip Top Tea 5", "sanity": "Town Missions", "iFlag_Said": 56, "req": ["Tip Top Tea 4", "Violet Tea"]},
 
 			{"name": "ETF - Moon Medal #1", "sanity": "Moon Medals", "stage": 90020, "moon": 0, "req": []},
 			{"name": "ETF - Moon Medal #2", "sanity": "Moon Medals", "stage": 90020, "moon": 1, "req": []},
@@ -500,7 +630,8 @@
 			{"name": "Stomping Shoes", "sanity": "Shoes", "shoe": 0, "evil": 0, "req": []},
 
 			{"name": "ETF - Record #33", "sanity": "Records", "inventory": 199, "req": []},
-			{"name": "ETF - Art Book #41", "sanity": "Books", "inventory": 269, "req": ["Stomping Shoes"]}
+			{"name": "ETF - Art Book #41", "sanity": "Books", "inventory": 269, "req": ["Stomping Shoes"]},
+			{"name": "ETF - Violet Tea", "sanity": "Mission Relics", "inventory": 128, "req": ["Stomping Shoes"]}
 		], "sub": [
 			{"stage": "Cool Edge Day Act 1", "evil": 0, "level": 2, "req": ["Stomping Shoes"]},
 			{"stage": "Cool Edge Day Act 2", "evil": 0, "level": 4, "req": []},
@@ -601,11 +732,41 @@
 			{"name": "Wentos - Sandwich?", "sanity": "Shop Items", "stage": 30000, "inventory": 101, "req": ["Chun-Nan Currency"]},
 			{"name": "Wentos - Hero Sandwich", "sanity": "Shop Items", "stage": 30000, "inventory": 102, "req": ["Chun-Nan Currency"]},
 			{"name": "Feed Chip - Video Tape #57", "sanity": "Shop Tapes", "bFlag": "bFlag_Movie_Tip2", "req": ["Chun-Nan Currency"]},
+			
+			{"name": "Talk to Zonshen", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_Zonshen", "req": ["Chun-Nan Dictionary"]},
+			{"name": "Talk to Chun", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_Chun", "req": ["Chun-Nan Dictionary"]},
+			{"name": "Talk to Lilin", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_Erin", "req": ["Chun-Nan Dictionary"]},
+			{"name": "Talk to Hualin", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_Warrin", "req": ["Chun-Nan Dictionary"]},
+			{"name": "Talk to Lin", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_Rin", "req": ["Chun-Nan Dictionary"]},
+			{"name": "Talk to Shuifon", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_Shuifon", "req": ["Chun-Nan Dictionary"]},
+			{"name": "Talk to Jinlin", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_Jinrin", "req": ["Chun-Nan Dictionary"]},
+			{"name": "Talk to Brenda", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_Brenda", "req": ["Empire City Dictionary"]},
+			{"name": "Talk to Don Fachio", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_HotdogChn", "req": ["Chun-Nan Dictionary"]},
+			{"name": "Talk to Wang's Emporium", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_Wan", "req": []},
 
-			{"name": "Kung Fu Speed - Moon Medal", "sanity": "Mission Moon Medals", "stage": 30810, "moon": 0, "evil": 0, "req": []},
-			{"name": "Get Pumped - Moon Medal", "sanity": "Mission Moon Medals", "stage": 30720, "moon": 0, "evil": 0, "req": []},
-			{"name": "Chronic Ailment - Sun Medal", "sanity": "Mission Sun Medals", "stage": 31730, "sun": 0, "evil": 1, "req": []},
-			{"name": "Energy Boost - Sun Medal", "sanity": "Mission Sun Medals", "stage": 31780, "sun": 0, "evil": 1, "req": []},
+			{"name": "Quiz Lady 3", "sanity": "Town Missions", "bFlag": "bFlag_Mission_Move_30_30", "req": ["Quiz Lady 2"]},
+			{"name": "Miracle Cure (Gift)", "sanity": "Mission Gifts", "inventory": 137, "req": ["A Final Gift"]},
+			{"name": "Tip Top Tea 2", "sanity": "Town Missions", "iFlag_Said": 26, "req": ["Tip Top Tea 1", "Yellow Tea"]},
+			
+			{"name": "Checkup Time", "sanity": "Town Missions", "iFlag_Zonshen": 10, "req": ["Chun-Nan Dictionary"]},
+			{"name": "Find A Cure", "sanity": "Town Missions", "iFlag_Zonshen": 20, "req": ["Checkup Time"]},
+			{"name": "Get Pumped", "sanity": "Town Missions", "iFlag_Zonshen": 30, "req": ["Find A Cure"]},
+			{"name": "Get Pumped - Moon Medal", "sanity": "Mission Moon Medals", "stage": 30720, "moon": 0, "evil": 0, "req": ["Find A Cure"]},
+			{"name": "Chronic Ailment", "sanity": "Town Missions", "iFlag_Zonshen": 40, "req": ["Get Pumped"]},
+			{"name": "Chronic Ailment - Sun Medal", "sanity": "Mission Sun Medals", "stage": 31730, "sun": 0, "evil": 1, "req": ["Get Pumped"]},
+			{"name": "Forbidden Arts", "sanity": "Town Missions", "iFlag_Zonshen": 46, "req": ["Chronic Ailment", "Pick-Me-Up"]},
+			{"name": "Energy Boost", "sanity": "Town Missions", "iFlag_Zonshen": 85, "req": ["Forbidden Arts"]},
+			{"name": "Energy Boost - Sun Medal", "sanity": "Mission Sun Medals", "stage": 31780, "sun": 0, "evil": 1, "req": ["Forbidden Arts"]},
+			{"name": "The Meat Bun Trial", "sanity": "Town Missions", "iFlag_Charz": 26, "req": ["Energy Boost", "Exorcise Med School Student Charles"]},
+			{"name": "Hide-and-Seek", "sanity": "Town Missions", "iFlag_Charz": 40, "req": ["The Meat Bun Trial"]},
+			{"name": "Zonshen Medicine", "sanity": "Mission Gifts", "inventory": 136, "req": ["Hide-and-Seek"]},
+			{"name": "Deliver-a-Doc", "sanity": "Town Missions", "iFlag_Charz": 50, "req": ["Hide-and-Seek", "Hub Unlock: Holoska", "Zonshen Medicine"]},
+
+			{"name": "Exorcise Shuifon", "sanity": "Town Missions", "iFlag_Shuifon": 10, "evil": 1, "req": ["Uncanny Camera", "Chun-Nan Dictionary"]},
+			{"name": "Kung Fu Flex", "sanity": "Town Missions", "iFlag_Shuifon": 30, "req": ["Exorcise Shuifon"]},
+			{"name": "Kung Fu Speed", "sanity": "Town Missions", "iFlag_Shuifon": 40, "req": ["Kung Fu Flex"]},
+			{"name": "Kung Fu Speed - Moon Medal", "sanity": "Mission Moon Medals", "stage": 30810, "moon": 0, "evil": 0, "req": ["Kung Fu Flex"]},
+			{"name": "Brenda Blurb 1", "sanity": "Town Missions", "bFlag": "bFlag_Mission_Move_50_10", "req": ["Empire City Dictionary"]},
 			
 			{"name": "ETF - Moon Medal #1", "sanity": "Moon Medals", "stage": 30020, "moon": 0, "req": []},
 			{"name": "ETF - Moon Medal #2", "sanity": "Moon Medals", "stage": 30020, "moon": 1, "req": []},
@@ -615,7 +776,9 @@
 
 			{"name": "ETF - Art Book #33", "sanity": "Books", "inventory": 261, "req": []},
 			{"name": "ETF - Video Tape #10", "sanity": "Tapes", "inventory": 309, "req": []},
-			{"name": "ETF - Video Tape #14", "sanity": "Tapes", "inventory": 313, "req": []}
+			{"name": "ETF - Video Tape #14", "sanity": "Tapes", "inventory": 313, "req": []},
+			{"name": "ETF - Pick-Me-Up", "sanity": "Mission Relics", "inventory": 135, "req": []},
+			{"name": "ETF - Yellow Tea", "sanity": "Mission Relics", "inventory": 125, "req": ["Air Boost Shoes"]}
 		], "sub": [
 			{"stage": "Dragon Road Day Act 1", "evil": 0, "level": 4, "req": ["Air Boost Shoes"]},
 			{"stage": "Dragon Road Day Act 2", "evil": 0, "level": 3, "req": []},
@@ -735,29 +898,53 @@
 
 			{"name": "Wentos - Shamaran Sand", "sanity": "Souvenirs", "stage": 80000, "inventory": 54, "req": ["Shamar Currency"]},
 			{"name": "Wentos - Chirp Peas", "sanity": "Shop Items", "stage": 80000, "inventory": 58, "req": ["Shamar Currency"]},
-			
-			{"name": "Quiz Lady 6 - Art Book #40", "sanity": "Mission Books", "inventory": 268, "req": [
-				"Hub Unlock: Apotos",
-				"Hub Unlock: Mazuri",
-				"Hub Unlock: Chun-Nan",
-				"Hub Unlock: Spagonia",
-				"Hub Unlock: Empire City"
-			]},
-			{"name": "Tip Top Tea 7 - Video Tape #24", "sanity": "Mission Tapes", "inventory": 323, "req": [
-				"Hub Unlock: Chun-Nan",
-				"Air Boost Shoes",
-				"Hub Unlock: Mazuri",
-				"Hub Unlock: Apotos",
-				"Hub Unlock: Holoska",
-				"Stomping Shoes",
-				"Hub Unlock: Empire City",
-				"Hub Unlock: Adabat"
-			]},
 
-			{"name": "Ice Dream - Moon Medal", "sanity": "Mission Moon Medals", "stage": 80740, "moon": 0, "evil": 0, "req": []},
-			{"name": "Urgent Mission - Moon Medal", "sanity": "Mission Moon Medals", "stage": 80710, "moon": 0, "evil": 0, "req": []},
-			{"name": "Shamaran Peace - Moon Medal", "sanity": "Mission Moon Medals", "stage": 80720, "moon": 0, "evil": 0, "req": ["Stomping Shoes", "Wall Jump Shoes"]},
-			{"name": "Missing Son - Sun Medal", "sanity": "Mission Sun Medals", "stage": 81760, "sun": 0, "evil": 1, "req": []},
+			{"name": "Talk to Raniya", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_Rania", "req": ["Shamar Dictionary"]},
+			{"name": "Talk to Dimah", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_Dina", "req": ["Shamar Dictionary"]},
+			{"name": "Talk to Labib", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_Rabib", "req": ["Shamar Dictionary"]},
+			{"name": "Talk to Shadi", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_Shady", "req": ["Shamar Dictionary"]},
+			{"name": "Talk to Erhan", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_Erhan", "req": ["Shamar Dictionary"]},
+			{"name": "Talk to Hizir", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_Fzul", "req": ["Shamar Dictionary"]},
+			{"name": "Talk to Utba", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_Utoba", "req": ["Shamar Dictionary"]},
+			{"name": "Talk to Ehsan", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_Ifsan", "req": ["Shamar Dictionary"]},
+			{"name": "Talk to Sa'id", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_Said", "req": ["Shamar Dictionary"]},
+			{"name": "Talk to Iman", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_Imarn", "req": ["Shamar Dictionary"]},
+			{"name": "Talk to Sadiq", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_Sdoky", "req": ["Shamar Dictionary"]},
+			{"name": "Talk to Latif", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_Ratif", "req": ["Shamar Dictionary"]},
+			{"name": "Talk to Safi", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_Safa", "req": ["Shamar Dictionary"]},
+			{"name": "Talk to Yasmine", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_Yasmin", "req": ["Shamar Dictionary"]},
+			{"name": "Talk to Samia", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_Zena", "req": ["Shamar Dictionary"]},
+			{"name": "Talk to Mufid", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_Ufid", "req": ["Shamar Dictionary"]},
+			{"name": "Talk to Musaid", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_Msaid", "req": ["Shamar Dictionary"]},
+			{"name": "Talk to Layla", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_Raira", "req": ["Shamar Dictionary"]},
+			{"name": "Talk to Don Fachio", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_HotdogPtr", "req": ["Shamar Dictionary"]},
+			{"name": "Talk to Golden Trading Company", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_Ara", "req": []},
+			{"name": "Talk to Amy", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_Amy", "req": []},
+			{"name": "Talk to Tails", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_Tails", "req": []},
+			
+			{"name": "Exorcise Sa'id", "sanity": "Town Missions", "iFlag_Said": 10, "evil": 1, "req": ["Uncanny Camera", "Shamar Dictionary"]},
+			{"name": "Tip Top Tea 1", "sanity": "Town Missions", "iFlag_Said": 16, "req": ["Exorcise Sa'id", "Red Tea"]},
+			
+			{"name": "Quiz Lady 6", "sanity": "Town Missions", "bFlag": "bFlag_Mission_Move_30_60", "req": ["Quiz Lady 5"]},
+			{"name": "Quiz Lady 6 - Art Book #40", "sanity": "Mission Books", "inventory": 268, "req": ["Quiz Lady 5"]},
+			{"name": "Soul Mates", "sanity": "Town Missions", "iFlag_Ana": 35, "req": ["Ana's Dream 2", "Shamar Dictionary"]},
+			{"name": "Heir Wanted", "sanity": "Town Missions", "iFlag_Ana": 55, "req": ["Soul Mates"]},
+			{"name": "Boss's Empathy", "sanity": "Town Missions", "iFlag_Boss": 90, "req": ["Boss's Heart", "Gift3"]},
+			{"name": "Ippolita Gift", "sanity": "Mission Gifts", "inventory": 154, "req": ["Boss's Heart"]},
+			{"name": "Brenda Blurb 4", "sanity": "Town Missions", "bFlag": "bFlag_Mission_Move_50_40", "req": ["Brenda Blurb 3"]},
+			{"name": "Divine Diviner", "sanity": "Town Missions", "iFlag_Imarn": 6, "req": ["Shamar Dictionary", "Crystal Ball"]},
+			{"name": "Ice Dream", "sanity": "Town Missions", "iFlag_Ufid": 10, "req": ["Shamar Dictionary", "Wall Jump Shoes"]},
+			{"name": "Ice Dream - Moon Medal", "sanity": "Mission Moon Medals", "stage": 80740, "moon": 0, "evil": 0, "req": ["Shamar Dictionary"]},
+			{"name": "Curt Craftsman", "sanity": "Town Missions", "iFlag_Rabib": 5, "req": ["Shamar Dictionary"]},
+			{"name": "Missing Son", "sanity": "Town Missions", "iFlag_Shady": 10, "req": ["Curt Craftsman"]},
+			{"name": "Missing Son - Sun Medal", "sanity": "Mission Sun Medals", "stage": 81760, "sun": 0, "evil": 1, "req": ["Curt Craftsman"]},
+			{"name": "Committee Call", "sanity": "Town Missions", "iFlag_Yasmine": 10, "req": ["Shamar Dictionary"]},
+			{"name": "Urgent Mission", "sanity": "Town Missions", "iFlag_Yasmine": 20, "req": ["Committee Call"]},
+			{"name": "Urgent Mission - Moon Medal", "sanity": "Mission Moon Medals", "stage": 80710, "moon": 0, "evil": 0, "req": ["Committee Call"]},
+			{"name": "The Hideout", "sanity": "Town Missions", "iFlag_Yasmine": 25, "req": ["Urgent Mission"]},
+			{"name": "Missing Sister", "sanity": "Town Missions", "iFlag_Yasmine": 40, "req": ["The Hideout", "Stomping Shoes", "Wall Jump Shoes", "Air Boost Shoes"]},
+			{"name": "Shamaran Peace", "sanity": "Town Missions", "iFlag_Yasmine": 50, "req": ["Missing Sister"]},
+			{"name": "Shamaran Peace - Moon Medal", "sanity": "Mission Moon Medals", "stage": 80720, "moon": 0, "evil": 0, "req": ["Missing Sister"]},
 
 			{"name": "ETF - Moon Medal #1", "sanity": "Moon Medals", "stage": 80020, "moon": 0, "req": []},
 			{"name": "ETF - Moon Medal #2", "sanity": "Moon Medals", "stage": 80020, "moon": 1, "req": []},
@@ -767,7 +954,9 @@
 
 			{"name": "ETF - Record #57", "sanity": "Records", "inventory": 223, "req": []},
 			{"name": "ETF - Art Book #42", "sanity": "Books", "inventory": 270, "req": []},
-			{"name": "ETF - Video Tape #25", "sanity": "Tapes", "inventory": 324, "req": []}
+			{"name": "ETF - Video Tape #25", "sanity": "Tapes", "inventory": 324, "req": []},
+			{"name": "ETF - Crystal Ball", "sanity": "Mission Relics", "inventory": 138, "req": []},
+			{"name": "ETF - Red Tea", "sanity": "Mission Relics", "inventory": 124, "req": []}
 		], "sub": [
 			{"stage": "Arid Sands Day Act 1", "evil": 0, "level": 4, "req": ["Light Dash Shoes"]},
 			{"stage": "Arid Sands Day Act 2", "evil": 0, "level": 4, "req": []},
@@ -864,32 +1053,42 @@
 
 			{"name": "Wentos - Magazine", "sanity": "Souvenirs", "stage": 70000, "inventory": 64, "req": ["Empire City Currency"]},
 			{"name": "Wentos - Empire Coffee", "sanity": "Shop Items", "stage": 70000, "inventory": 71, "req": ["Empire City Currency"]},
-			
-			{"name": "A Final Gift - Art Book #44", "sanity": "Mission Books", "inventory": 272, "req": [
-				"Hub Unlock: Spagonia",
-				"Hub Unlock: Mazuri",
-				"Hub Unlock: Apotos",
-				"Hub Unlock: Shamar",
-				"Hub Unlock: Chun-Nan"
-			]},
-			{"name": "Brenda Blurb 5 - Video Tape #17", "sanity": "Mission Tapes", "inventory": 316, "req": [
-				"Hub Unlock: Chun-Nan",
-				"Hub Unlock: Spagonia",
-				"Hub Unlock: Holoska",
-				"Hub Unlock: Shamar",
-				"Hub Unlock: Adabat"
-			]},
 
-			{"name": "Passion Power - Moon Medal", "sanity": "Mission Moon Medals", "stage": 70740, "moon": 0, "evil": 0, "req": ["Wall Jump Shoes"]},
-			{"name": "Sonic Presents - Sun Medal", "sanity": "Mission Sun Medals", "stage": 71770, "sun": 0, "evil": 1, "req": ["Stomping Shoes", "Wall Jump Shoes"]},
-			{"name": "A Dead End - Sun Medal", "sanity": "Mission Sun Medals", "stage": 71720, "sun": 0, "evil": 1, "req": ["Hub Unlock: Shamar"]},
+			{"name": "Talk to Don Fachio", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_HotdogNyc", "req": ["Empire City Dictionary"]},
+			{"name": "Talk to Def Big", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_Defbig", "req": ["A Rising Star", "Empire City Dictionary"]},
+			{"name": "Talk to Med School Student Charles", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_Charz", "req": ["Empire City Dictionary"]},
+			{"name": "Talk to Louie Montane", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_Luimontn", "req": ["Empire City Dictionary"]},
+			{"name": "Talk to Li'l Kate", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_Lilanne", "req": ["Empire City Dictionary"]},
+			{"name": "Talk to Elizabeth", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_Riz", "req": ["Empire City Dictionary"]},
+			{"name": "Talk to Counter of Dreams 2", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_Rbart", "req": []},
+			
+			{"name": "Exorcise Med School Student Charles", "sanity": "Town Missions", "iFlag_Charz": 10, "evil": 1, "req": ["Uncanny Camera", "Empire City Dictionary"]},
+			{"name": "Quiz Lady 5", "sanity": "Town Missions", "bFlag": "bFlag_Mission_Move_30_50", "req": ["Quiz Lady 4"]},
+			{"name": "Tip Top Tea 6", "sanity": "Town Missions", "iFlag_Said": 66, "req": ["Tip Top Tea 5", "White Tea"]},
+			{"name": "A Final Gift", "sanity": "Town Missions", "iFlag_Boss": 130, "req": ["Boss's Empathy", "Gift4"]},
+			{"name": "White Bouquet", "sanity": "Mission Gifts", "inventory": 151, "req": ["Boss's Empathy"]},
+			{"name": "Miracle Cure (Mission)", "sanity": "Town Missions", "iFlag_Boss": 150, "req": ["Boss's Empathy", "Gift5"]},
+			{"name": "Miracle Cure - Art Book #44", "sanity": "Mission Books", "inventory": 272, "req": ["Miracle Cure (Mission)"]},
+			{"name": "Brenda Blurb 5 - Video Tape #17", "sanity": "Mission Tapes", "inventory": 316, "req": ["Brenda Blurb 5"]},
+			{"name": "A Rising Star", "sanity": "Town Missions", "iFlag_Shady": 30, "req": ["Missing Son"]},
+			{"name": "A Dead End", "sanity": "Town Missions", "iFlag_Shady": 40, "req": ["A Rising Star"]},
+			{"name": "A Dead End - Sun Medal", "sanity": "Mission Sun Medals", "stage": 71720, "sun": 0, "evil": 1, "req": ["A Dead End"]},
+			{"name": "No Appointment", "sanity": "Town Missions", "iFlag_Shady": 50, "req": ["A Dead End"]},
+			{"name": "Which One?", "sanity": "Town Missions", "iFlag_Shady": 70, "req": ["No Appointment"]},
+			
+			{"name": "Passion Power", "sanity": "Town Missions", "iFlag_Luimontn": 10, "req": ["Empire City Dictionary", "Wall Jump Shoes", "Stomping Shoes"]},
+			{"name": "Passion Power - Moon Medal", "sanity": "Mission Moon Medals", "stage": 70740, "moon": 0, "evil": 0, "req": ["Empire City Dictionary", "Wall Jump Shoes"]},
+			{"name": "Play It Cool", "sanity": "Town Missions", "iFlag_Luimontn": 30, "req": ["Passion Power"]},
+			{"name": "Sonic Presents", "sanity": "Town Missions", "iFlag_Luimontn": 40, "req": ["Play It Cool"]},
+			{"name": "Sonic Presents - Sun Medal", "sanity": "Mission Sun Medals", "stage": 71770, "sun": 0, "evil": 1, "req": ["Play It Cool"]},
 
 			{"name": "ETF - Moon Medal #1", "sanity": "Moon Medals", "stage": 70020, "moon": 0, "req": []},
 			{"name": "ETF - Moon Medal #2", "sanity": "Moon Medals", "stage": 70020, "moon": 1, "req": []},
 			{"name": "ETF - Sun Medal #1", "sanity": "Sun Medals", "stage": 70020, "sun": 0, "req": []},
 			{"name": "ETF - Sun Medal #2", "sanity": "Sun Medals", "stage": 70020, "sun": 1, "req": []},
 
-			{"name": "ETF - Record #29", "sanity": "Records", "inventory": 195, "req": []}
+			{"name": "ETF - Record #29", "sanity": "Records", "inventory": 195, "req": []},
+			{"name": "ETF - White Tea", "sanity": "Mission Relics", "inventory": 129, "req": []}
 		], "sub": [
 			{"stage": "Skyscraper Scamper Day Act 1", "evil": 0, "level": 5, "req": []},
 			{"stage": "Skyscraper Scamper Day Act 2", "evil": 0, "level": 5, "req": ["Air Boost Shoes"]},
@@ -977,15 +1176,29 @@
 			{"name": "Wentos - Hammock", "sanity": "Souvenirs", "stage": 20000, "inventory": 74, "req": ["Adabat Currency"]},
 			{"name": "Wentos - Dureek", "sanity": "Shop Items", "stage": 20000, "inventory": 81, "req": ["Adabat Currency"]},
 			{"name": "Feed Chip - Video Tape #59", "sanity": "Shop Tapes", "bFlag": "bFlag_Movie_Tip3", "req": ["Adabat Currency"]},
+
+			{"name": "Talk to Lambros", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_Rambrs", "req": ["Apotos Dictionary"]},
+			{"name": "Talk to Teanchai", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_Thianchai", "req": ["Adabat Dictionary"]},
+			{"name": "Talk to Rudi", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_Rudi", "req": ["Adabat Dictionary"]},
+			{"name": "Talk to Jamal", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_Jamal", "req": ["Adabat Dictionary"]},
+			{"name": "Talk to Nagi", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_Nagi", "req": ["Adabat Dictionary"]},
+			{"name": "Talk to Don Fachio", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_HotdogSea", "req": ["Adabat Dictionary"]},
+			{"name": "Talk to Flying Fish Beach Shop", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_Keeo", "req": []},
 			
-			{"name": "Jungle Fright - Sun Medal", "sanity": "Mission Sun Medals", "stage": 21760, "sun": 0, "evil": 1, "req": ["Hub Unlock: Spagonia"]},
+			{"name": "Exorcise Nagi", "sanity": "Town Missions", "iFlag_Nagi": 10, "evil": 1, "req": ["Uncanny Camera", "Adabat Dictionary"]},
+			{"name": "Forest Fright", "sanity": "Town Missions", "iFlag_Makantnio": 30, "req": ["Tower Terror"]},
+			{"name": "Forest Fright - Sun Medal", "sanity": "Mission Sun Medals", "stage": 21760, "sun": 0, "evil": 1, "req": ["Forest Fright"]},
+			{"name": "Brenda Blurb 5", "sanity": "Town Missions", "bFlag": "bFlag_Mission_Move_50_50", "req": ["Brenda Blurb 4"]},
+			{"name": "Tip Top Tea 7", "sanity": "Town Missions", "iFlag_Said": 76, "req": ["Tip Top Tea 6", "Green Tea"]},
+			{"name": "Tip Top Tea 7 - Video Tape #24", "sanity": "Mission Tapes", "inventory": 323, "req": ["Tip Top Tea 7"]},
 
 			{"name": "ETF - Moon Medal #1", "sanity": "Moon Medals", "stage": 20020, "moon": 0, "req": []},
 			{"name": "ETF - Moon Medal #2", "sanity": "Moon Medals", "stage": 20020, "moon": 1, "req": []},
 			{"name": "ETF - Sun Medal #1", "sanity": "Sun Medals", "stage": 20020, "sun": 0, "req": []},
 			{"name": "ETF - Sun Medal #2", "sanity": "Sun Medals", "stage": 20020, "sun": 1, "req": []},
 
-			{"name": "ETF - Art Book #50", "sanity": "Books", "inventory": 278, "req": []}
+			{"name": "ETF - Art Book #50", "sanity": "Books", "inventory": 278, "req": []},
+			{"name": "ETF - Green Tea", "sanity": "Mission Relics", "inventory": 130, "req": []}
 		], "sub": [
 			{"stage": "Jungle Joyride Day Act 1", "evil": 0, "level": 7, "req": []},
 			{"stage": "Jungle Joyride Day Act 2", "evil": 0, "level": 5, "req": []},
@@ -1094,7 +1307,12 @@
 			{"name": "Shop - Video Tape #54", "sanity": "Shop Tapes", "inventory": 353, "req": ["Eggmanland Currency"]},
 			{"name": "Shop - Video Tape #56", "sanity": "Shop Tapes", "inventory": 355, "req": ["Eggmanland Currency"]},
 
-			{"name": "Wentos - Chili Dog", "sanity": "Shop Items", "stage": 40000, "inventory": 93, "req": ["Eggmanland Currency"]}
+			{"name": "Wentos - Chili Dog", "sanity": "Shop Items", "stage": 40000, "inventory": 93, "req": ["Eggmanland Currency"]},
+
+			{"name": "Talk to EF-MD1991", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_EfighterA", "req": ["Eggmanland Dictionary"]},
+			{"name": "Talk to Eggshop", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_EfighterB", "req": []},
+			{"name": "Talk to EF-XB2006", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_EfighterC", "req": ["Eggmanland Dictionary"]},
+			{"name": "Talk to Don Fachio", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_HotdogEgb", "req": ["Eggmanland Dictionary"]}
 		], "sub": [
 			{"stage": "Eggmanland", "evil": -1, "level": 1, "req": []},
 			{"stage": "Egg Dragoon", "evil": -1, "level": 1, "req": []},

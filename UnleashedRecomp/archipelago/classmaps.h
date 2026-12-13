@@ -28,7 +28,9 @@ namespace SWAAP {
 		InventoryItem inventory[400];
 		SWA_INSERT_PADDING(0x280);
 		be<uint32_t> moneyRing;
-		SWA_INSERT_PADDING(0x30);
+		be<uint32_t> flashesMax;
+		be<uint32_t> flashesLeft;
+		SWA_INSERT_PADDING(0x28);
 		be<uint32_t> experience;
 		SWA_INSERT_PADDING(4);
 		be<uint32_t> totalRing;
