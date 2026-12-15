@@ -73,6 +73,8 @@ namespace SWAAP {
 		static void SetBoolFlag(const char* name, bool value);
 		static void SetIntFlag(const char* name, int value);
 		static void SetListFlag(const char* name, std::string value);
+		static bool GetBoolFlag(const char* name);
+		static int GetIntFlag(const char* name);
 		static const char* GetListFlag(const char* name);
 	};
 

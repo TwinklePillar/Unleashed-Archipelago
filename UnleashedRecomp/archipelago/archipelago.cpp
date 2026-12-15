@@ -25,6 +25,7 @@ int ArchipelagoManager::actItems{};
 bool ArchipelagoManager::chaosEmeralds{};
 int ArchipelagoManager::eggmanSun{};
 int ArchipelagoManager::eggmanMoon{};
+int ArchipelagoManager::requiredStages{};
 int ArchipelagoManager::medalLevels[8]{};
 std::map<std::string, int> ArchipelagoManager::actLevels{};
 int ArchipelagoManager::itemState[AP_ITEM_MAX]{};
@@ -44,6 +45,9 @@ static auto lastFlags = std::map<const char*, uint32_t>();
 
 static auto excludedIndices = std::set<int>();
 static auto indexStat = std::filesystem::file_time_type();
+
+static std::map<std::string, int> msgCount{};
+static std::set<std::string> ignoredMsg{};
 
 bool ArchipelagoManager::isDebug = false;
 
@@ -124,6 +128,29 @@ void FlagManager::SetListFlag(const char* name, std::string value) {
 	}
 }
 
+bool FlagManager::GetBoolFlag(const char* name) {
+	FlagManager* fm = FlagManager::GetInstance();
+	for (auto cur = fm->bFlag.begin(); cur < fm->bFlag.end(); cur++) {
+		const char* flagName = cur->flag->name.get();
+		if (strcmp(flagName, name) == 0) {
+			return cur->flag->bFlag.value;
+		}
+	}
+	return false;
+}
+
+int FlagManager::GetIntFlag(const char* name) {
+	FlagManager* fm = FlagManager::GetInstance();
+	for (auto cur = fm->iFlag.begin(); cur < fm->iFlag.end(); cur++) {
+		const char* flagName = cur->flag->name.get();
+		if (strcmp(flagName, name) == 0) {
+			return cur->flag->iFlag.value;
+		}
+	}
+	return -1;
+}
+
+
 const char* FlagManager::GetListFlag(const char* name) {
 	FlagManager* fm = FlagManager::GetInstance();
 	for (auto cur = fm->eFlag.begin(); cur < fm->eFlag.end(); cur++) {
@@ -165,7 +192,9 @@ static void setupFlags(void) {
 			cur->flag->bFlag.value = false;
 		}
 	}
-	FlagManager::SetBoolFlag("bFlag_IsVisitWorldMap", true);
+	if (!TrapManager::IsActive(TUTORIAL_TRAP)) {
+		FlagManager::SetBoolFlag("bFlag_IsVisitWorldMap", true);
+	}
 
 	int emeralds[] = {
 		BLUE_CHAOS_EMERALD,
@@ -206,6 +235,8 @@ void ArchipelagoManager::Update(double dt, PPCContext& ctx, uint8_t* base) {
 	if (elapsed > 1) {
 		elapsed -= 1;
 		UpdateSouvenirs();
+		msgCount.clear();
+		printf("EvilContext: %p\n", evilContext.get());
 		if (std::filesystem::exists(dataPath) && hasInit) {
 			isDebug = true;
 			auto curStat = std::filesystem::last_write_time(dataPath);
@@ -602,6 +633,7 @@ void ArchipelagoManager::ConnectToArchipelago() {
 	
 
 	uuid = std::chrono::duration_cast<std::chrono::seconds>(std::chrono::utc_clock::now().time_since_epoch()).count();
+	srand((uint32_t)uuid);
 	
 	AP_Start();
 	connectAttempt = true;
@@ -756,6 +788,7 @@ void SWA_AP_CountryDisappearMidAsmHook(PPCRegister& f28, PPCRegister& r11) {
 	int country = PPC_LOAD_U32(r11.u32 + 0x24);
 	if (!(country >= 0 && country < 9)) return;
 	bool canAccess = SWAAP::ArchipelagoManager::itemState[countryToItem[country]];
+	if (country == 0 && SWAAP::TrapManager::IsActive(TUTORIAL_TRAP) && SWAAP::FlagManager::GetBoolFlag("bFlag_IsVisitWorldMap")) canAccess = true;
 	if (country == 8) {
 		int chaosEmeralds[] = {
 			BLUE_CHAOS_EMERALD,
@@ -1110,6 +1143,41 @@ PPC_FUNC(sub_82519FD0) {
 
 	if (SWAAP::ArchipelagoManager::itemState[currency]) __imp__sub_82519FD0(ctx, base);
 	else ctx.r3.u64 = 0;
+}
+
+static void printMsg(PPCContext& ctx, uint8_t* base, uint32_t msg) {
+	uint32_t msgTypeGuest = GuestToHostFunction<uint32_t>(sub_831B2438, ctx.r4.u32);
+	auto msgTypeHost = (const char*)MmGetHostAddress(msgTypeGuest);
+	while (strncmp(msgTypeHost, "Msg", 3) != 0) msgTypeHost += 1;
+	std::string msgType = msgTypeHost;
+	if (!SWAAP::ignoredMsg.contains(msgType)) {
+		printf("r4 (%08x, %s):\n", msgTypeGuest, msgType.c_str());
+		for (int y = 0; y < 16; y++) {
+			printf("\t");
+			for (int x = 0; x < 16; x++) {
+				printf("%02x ", PPC_LOAD_U8(ctx.r4.u32 + x + (y * 16)));
+			}
+			printf("\n");
+		}
+		if (SWAAP::msgCount.contains(msgType)) SWAAP::msgCount[msgType] += 1;
+		else SWAAP::msgCount.emplace(msgType, 1);
+		if (SWAAP::msgCount[msgType] >= 30) {
+			printf("30 messages in 1 second, ignoring!\n");
+			SWAAP::ignoredMsg.emplace(msgType);
+		}
+	}
+}
+
+PPC_FUNC_IMPL(__imp__sub_823C73C8);
+PPC_FUNC(sub_823C73C8) {
+	printMsg(ctx, base, ctx.r4.u32);
+	__imp__sub_823C73C8(ctx, base);
+}
+
+PPC_FUNC_IMPL(__imp__sub_82438328);
+PPC_FUNC(sub_82438328) {
+	printf("r3: %08x, r4: %08x\n", ctx.r3.u32, ctx.r4.u32);
+	__imp__sub_82438328(ctx, base);
 }
 
 // Stage Return Data (size: 80)

@@ -13,6 +13,10 @@ You now need Air Boost to get the Shamaran Peace Moon Medal
 Added location groups for items required to reach a location
 Medal level requirements are now configurable
 Eggmanland requirements are now configurable
+Added Tutorial Trap
+Added SFX Trap
+Added Ice Trap
+Added Electrocution Trap
 
 Alpha:
 	DLC Toggle

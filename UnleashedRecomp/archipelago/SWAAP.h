@@ -11,6 +11,7 @@
 
 #define AP_MESSAGE_ACH 12407
 #define AP_ITEM_MAX 512
+#define CUSTOM_MESSAGE_BASE 0x70000000
 
 namespace SWAAP {
 

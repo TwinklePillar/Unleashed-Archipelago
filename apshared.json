@@ -51,9 +51,10 @@
 		{"name": "Reverse Trap", "item_classif": "trap", "group": "Traps"},
 		{"name": "Slow Trap", "item_classif": "trap", "group": "Traps"},
 		{"name": "Fast Trap", "item_classif": "trap", "group": "Traps"},
-		{"name": "Ice Trap", "item_classif": "trap"},
-		{"name": "Tutorial Trap", "item_classif": "trap"},
-		{"name": "SFX Trap", "item_classif": "trap"},
+		{"name": "Ice Trap", "item_classif": "trap", "group": "Traps"},
+		{"name": "Electrocution Trap", "item_classif": "trap", "group": "Traps"},
+		{"name": "Tutorial Trap", "item_classif": "trap", "group": "Traps"},
+		{"name": "SFX Trap", "item_classif": "trap", "group": "Traps"},
 		{"name": "Cutscene Trap", "item_classif": "trap"},
 		{"name": "QTE Trap", "item_classif": "trap"}
 	],
