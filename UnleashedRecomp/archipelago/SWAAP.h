@@ -29,8 +29,16 @@ enum APMessageType {
 	MISC
 };
 
+#define LOCATION_TYPE_INVENTORY 1
+#define LOCATION_TYPE_SHOE 2
+#define LOCATION_TYPE_COMPLETION 3
+#define LOCATION_TYPE_MEDAL 4
+#define LOCATION_TYPE_IFLAG 5
+#define LOCATION_TYPE_BFLAG 6
+
 struct APSharedLocation {
 	int64_t id;
+	int type;
 	virtual bool IsCurrentLocation(std::string type, int stage, int index);
 
 	static void CheckLocation(std::string type, int stage, int index);
@@ -41,6 +49,7 @@ struct InventoryLocation : APSharedLocation {
 	int stage;
 	int index;
 	inline InventoryLocation(int64_t id, int stage, int index) {
+		this->type = LOCATION_TYPE_INVENTORY;
 		this->id = id;
 		this->stage = stage;
 		this->index = index;
@@ -51,6 +60,7 @@ struct InventoryLocation : APSharedLocation {
 struct ShoeLocation : APSharedLocation {
 	int index;
 	inline ShoeLocation(int64_t id, int index) {
+		this->type = LOCATION_TYPE_SHOE;
 		this->id = id;
 		this->index = index;
 	}
@@ -61,6 +71,7 @@ struct CompletionLocation : APSharedLocation {
 	int stage; // Stage ID as in the save file
 	int rank; // i guess?
 	inline CompletionLocation(int64_t id, int stage, int rank) {
+		this->type = LOCATION_TYPE_COMPLETION;
 		this->id = id;
 		this->stage = stage;
 		this->rank = rank;
@@ -73,6 +84,7 @@ struct MedalLocation : APSharedLocation {
 	int index;
 	bool sun;
 	inline MedalLocation(int64_t id, int stage, int index, bool sun) {
+		this->type = LOCATION_TYPE_MEDAL;
 		this->id = id;
 		this->stage = stage;
 		this->index = index;
@@ -85,6 +97,7 @@ struct IntFlagLocation : APSharedLocation {
 	std::string flag;
 	int value;
 	inline IntFlagLocation(int64_t id, std::string flag, int value) {
+		this->type = LOCATION_TYPE_IFLAG;
 		this->id = id;
 		this->flag = flag;
 		this->value = value;
@@ -95,6 +108,7 @@ struct IntFlagLocation : APSharedLocation {
 struct BoolFlagLocation : APSharedLocation {
 	std::string flag;
 	inline BoolFlagLocation(int64_t id, std::string flag) {
+		this->type = LOCATION_TYPE_BFLAG;
 		this->id = id;
 		this->flag = flag;
 	}
@@ -114,10 +128,17 @@ class ArchipelagoManager {
 		static void SetProgressionModeCallback(int progression);
 		static void SetActItemsCallback(int ai);
 		static void SetActOrderCallback(std::map<int, int> actorder);
+		static void SetEggmanSunCallback(int egs);
+		static void SetEggmanMoonCallback(int egm);
+		static void SetChaosEmeraldsCallback(int em);
+		static void SetRequiredStagesCallback(int rs);
+		static void SetMedalLevelsCallback(std::map<int, int> medal);
 
 		static void DebugLog(std::string buf);
 		static void AddRings(int amt, bool fromLink = false);
 		static void UpdateSouvenirs();
+		static int GetSunLevel();
+		static int GetMoonLevel();
 		
 		static std::string ipport;
 		static std::string slot;
@@ -128,12 +149,19 @@ class ArchipelagoManager {
 		static int64_t uuid;
 		
 		static bool isDebug;
+
 		static int version;
 		static int progressionMode;
 		static int actItems;
+		static std::map<std::string, int> actLevels;
+		static bool chaosEmeralds;
+		static int eggmanSun;
+		static int eggmanMoon;
+		static int requiredStages;
+		static int medalLevels[8];
+		
 		static int itemState[AP_ITEM_MAX];
 		static std::set<int64_t> locationState;
-		static std::map<std::string, int> actLevels;
 		static inline std::queue<ArchipelagoMessage> messageQueue;
 		static void Update(double dt, PPCContext& ctx, uint8_t* base);
 		static void DisplayMessage(APMessageType type, std::string message, uint16_t imgID = 0);

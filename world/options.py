@@ -1,6 +1,8 @@
 from dataclasses import dataclass
 
-from Options import PerGameCommonOptions, Toggle, DefaultOnToggle, Choice, Range
+from Options import PerGameCommonOptions, Toggle, DefaultOnToggle, Choice, Range, OptionCounter, OptionGroup
+
+from .apshared import *
 
 class ProgressionMode(Choice):
 	"""
@@ -38,25 +40,18 @@ class ActItems(Toggle):
 	"""
 	display_name = "Act Items"
 
-class IncludeDay(DefaultOnToggle):
+class IncludedHogs(Choice):
 	"""
-	Should the Day Sonic locations be included?
-	Regardless of this setting, you may be required to transform for:
-	- Eggmanland
-	- Entrance Fields
-	- Missions
+	Which hogs should be included for locations?
+	Note that regardless of what this is set as, you may still need to switch in entrance fields, for missions, and for Eggmanland
 	"""
-	display_name = "Include Day Locations"
+	display_name = "Included Hogs"
 
-class IncludeNight(DefaultOnToggle):
-	"""
-	Should the Night Sonic locations be included?
-	Regardless of this setting, you may be required to transform for:
-	- Eggmanland
-	- Entrance Fields
-	- Missions
-	"""
-	display_name = "Include Night Locations"
+	option_day_sonic = 1
+	option_night_sonic = 2
+	option_both_sonics = 3
+
+	default = option_both_sonics
 
 class RandomizeMedalRequirements(Choice):
 	"""
@@ -72,13 +67,14 @@ class RandomizeMedalRequirements(Choice):
 	
 class MedalItems(Toggle):
 	"""
-	Should there be 200 sun and 200 moon medals in the pool instead of 6 progressive levels each?
+	Should the sun/moon medals be separate instead of putting 6 progressive levels each into the pool?
+	If this is off, the below options have no effect
 	"""
 	display_name = "Medal Items"
 
 class ChaosEmeralds(DefaultOnToggle):
 	"""
-	Should the 7 chaos emeralds be shuffled into the item pool?
+	Should the 7 chaos emeralds be required to access Eggmanland?
 	"""
 	display_name = "Chaos Emeralds"
 
@@ -173,18 +169,117 @@ class TrapChance(Range):
 
 	default = 10
 
+class StartWithCurrency(Toggle):
+	"""
+	Should you start with the currency item corresponding to your hub?
+	You will not be logically expected to buy anything until you can do the Chun-nan ring glitch or complete 2 main day stages
+	"""
+	display_name = "Start With Currency"
+
+class ShuffleDictionaries(DefaultOnToggle):
+	"""
+	Should the dictionaries be shuffled into the item pool?
+	"""
+	display_name = "Shuffle Dictionaries"
+
+class StartWithDictionary(Toggle):
+	"""
+	Should you start with the dictionary corresponding to your hub?
+	"""
+	display_name = "Start With Dictionary"
+
+class StartingHub(Choice):
+	"""
+	What should the first hub be?
+	"""
+	display_name = "Starting Hub"
+
+	option_any = 0
+	option_apotos = HUB_UNLOCK_APOTOS
+	option_mazuri = HUB_UNLOCK_MAZURI
+	option_spagonia = HUB_UNLOCK_SPAGONIA
+	option_holoska = HUB_UNLOCK_HOLOSKA
+	option_chun_nan = HUB_UNLOCK_CHUNNAN
+	option_shamar = HUB_UNLOCK_SHAMAR
+	option_empire_city = HUB_UNLOCK_EMPIRE_CITY
+	option_adabat = HUB_UNLOCK_ADABAT
+
+	default = option_any
+
+class EggmanlandSun(Range):
+	"""
+	What sun level should be required to access Eggmanland?
+	"""
+	display_name = "Eggmanland Sun Level"
+
+	range_start = 1
+	range_end = 7
+
+	default = 7
+
+class EggmanlandMoon(Range):
+	"""
+	What moon level should be required to access Eggmanland?
+	"""
+	display_name = "Eggmanland Moon Level"
+
+	range_start = 1
+	range_end = 7
+
+	default = 6
+
+class RequiredStages(Range):
+	"""
+	What percentage of stages should be required to access Eggmanland?
+	"""
+	display_name = "Required Stages"
+
+	range_start = 0
+	range_end = 100
+
+	default = 0
+
+class MedalLevels(OptionCounter):
+	"""
+	What percentage of medals should be required for each sun/moon level?
+	"""
+	display_name = "Medal Percentage Per Level"
+	
+	min = 0
+	max = 100
+	default = {"2": 7, "3": 15, "4": 22, "5": 30, "6": 40, "7": 60} # 2 and 4 are slightly inaccurate to vanilla
+	valid_keys = {"2", "3", "4", "5", "6", "7"}
+
+class MedalNumber(Range):
+	"""
+	How many sun/moon medals should be in the pool?
+	"""
+	display_name = "Number of Medals"
+	
+	range_start = 10
+	range_end = 200
+
+	default = 200
+
 @dataclass
 class SWAOptions(PerGameCommonOptions):
-	progression_mode: ProgressionMode
 	goal_stage: GoalStage
 	act_items: ActItems
-	include_day: IncludeDay
-	include_night: IncludeNight
+	included_hogs: IncludedHogs
+	starting_hub: StartingHub
 #	include_dlc: IncludeDLC
 #	act_shuffle: ActShuffle
 	random_act_levels: RandomizeMedalRequirements
 	chaos_emeralds: ChaosEmeralds
+	eggmanland_sun: EggmanlandSun
+	eggmanland_moon: EggmanlandMoon
+	required_stages: RequiredStages
+	medal_levels: MedalLevels
+	medal_number: MedalNumber
 	shuffle_currencies: ShuffleCurrencies
+	shuffle_dictionaries: ShuffleDictionaries
+	start_with_currency: StartWithCurrency
+	start_with_dictionary: StartWithDictionary
 	shopsanity: EnableShop
 	shuffle_souvenirs: ShuffleSouvenirs
 	missionsanity: EnableMissions
@@ -195,3 +290,51 @@ class SWAOptions(PerGameCommonOptions):
 	mediasanity: MediaSanity
 	npcsanity: NPCSanity
 	trap_chance: TrapChance
+
+option_groups = [
+	OptionGroup(
+		"Goal Options",
+		[
+			GoalStage,
+			ChaosEmeralds,
+			EggmanlandSun,
+			EggmanlandMoon,
+			RequiredStages
+		]
+	),
+	OptionGroup(
+		"Progression Options",
+		[
+			IncludedHogs,
+			StartingHub,
+			RandomizeMedalRequirements,
+			ActItems,
+			MedalItems,
+			MedalNumber,
+			MedalLevels
+		]
+	),
+	OptionGroup(
+		"Location Options",
+		[
+			MedalSanity,
+			MediaSanity,
+			NPCSanity,
+			EnableShop,
+			EnableMissions
+		]
+	),
+	OptionGroup(
+		"Item Options",
+		[
+			TrapChance,
+			ShuffleCurrencies,
+			StartWithCurrency,
+			ShuffleDictionaries,
+			StartWithDictionary,
+			ShuffleSouvenirs,
+			ShuffleMissionGifts,
+			ShuffleMissionRelics
+		]
+	)
+]

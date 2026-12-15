@@ -22,6 +22,10 @@ namespace SWAAP {
 int ArchipelagoManager::version{};
 int ArchipelagoManager::progressionMode{};
 int ArchipelagoManager::actItems{};
+bool ArchipelagoManager::chaosEmeralds{};
+int ArchipelagoManager::eggmanSun{};
+int ArchipelagoManager::eggmanMoon{};
+int ArchipelagoManager::medalLevels[8]{};
 std::map<std::string, int> ArchipelagoManager::actLevels{};
 int ArchipelagoManager::itemState[AP_ITEM_MAX]{};
 std::set<int64_t> ArchipelagoManager::locationState{};
@@ -381,6 +385,31 @@ void ArchipelagoManager::AddRings(int amt, bool fromLink) {
 	}
 }
 
+int ArchipelagoManager::GetSunLevel() {
+	int curLevel = 1;
+	for (int i = 7; i > 0; i--) {
+		if (itemState[SUN_MEDAL] >= medalLevels[i]) {
+			curLevel = i;
+			break;
+		}
+	}
+	curLevel += itemState[PROGRESSIVE_SUN_LEVEL];
+	return curLevel;
+}
+
+int ArchipelagoManager::GetMoonLevel() {
+	int curLevel = 1;
+	for (int i = 7; i > 0; i--) {
+		if (itemState[MOON_MEDAL] >= medalLevels[i]) {
+			curLevel = i;
+			break;
+		}
+	}
+	curLevel += itemState[PROGRESSIVE_MOON_LEVEL];
+	return curLevel;
+}
+
+
 static int souvenirIndices[] = {
 	0,1,2,3,4,
 	11,12,13,14,15,
@@ -412,6 +441,7 @@ static std::map<int, int> itemToInv = {
 	{CANNED_HORROR, 48}
 };
 void ArchipelagoManager::UpdateSouvenirs() {
+	if (!hasInit) return;
 	auto appdoc = SWA::CApplicationDocument::GetInstance();
 	auto save = (SaveData*)appdoc->m_pMember->m_spGameParameter->m_pSaveData.get();
 	if (!itemState[UNCANNY_CAMERA]) save->flashesLeft = 0;
@@ -429,15 +459,15 @@ void ArchipelagoManager::UpdateSouvenirs() {
 		else tea.count = 0;
 		save->inventory[teaIndices[i]] = tea;
 	}
-	for (int i = 0; i < 7; i++) {
+	for (int i = 0; i < 5; i++) {
 		InventoryItem gift = save->inventory[giftIndices[i]];
 		if (i < ArchipelagoManager::itemState[PROGRESSIVE_GIFT]) gift.count = 1;
 		else gift.count = 0;
 		save->inventory[giftIndices[i]] = gift;
 	}
-	for (auto i = itemToInv.begin(); i != itemToInv.end(); i++) {
-		if (!itemState[i->first]) save->inventory[i->second].count = 0;
-		else save->inventory[i->second].count = 1;
+	for (auto it = itemToInv.begin(); it != itemToInv.end(); it++) {
+		if (!itemState[it->first]) save->inventory[it->second].count = 0;
+		else save->inventory[it->second].count = 1;
 	}
 }
 
@@ -500,6 +530,30 @@ void ArchipelagoManager::SetActItemsCallback(int ai) {
 	actItems = ai;
 }
 
+void ArchipelagoManager::SetEggmanSunCallback(int egs) {
+	eggmanSun = egs;
+}
+
+void ArchipelagoManager::SetEggmanMoonCallback(int egm) {
+	eggmanSun = egm;
+}
+
+void ArchipelagoManager::SetChaosEmeraldsCallback(int em) {
+	chaosEmeralds = em;
+}
+
+void ArchipelagoManager::SetMedalLevelsCallback(std::map<int, int> medal) {
+	for (auto it = medal.begin(); it != medal.end(); it++) {
+		if (it->first < 8 && it->first >= 0) {
+			medalLevels[it->first] = it->second;
+		}
+	}
+}
+
+void ArchipelagoManager::SetRequiredStagesCallback(int rs) {
+	requiredStages = rs;
+}
+
 void ArchipelagoManager::DisconnectFromArchipelago() {
 	AP_Shutdown();
 	ItemClearCallback();
@@ -541,6 +595,11 @@ void ArchipelagoManager::ConnectToArchipelago() {
 	AP_RegisterSlotDataIntCallback("progression_mode", SetProgressionModeCallback);
 	AP_RegisterSlotDataIntCallback("act_items", SetActItemsCallback);
 	AP_RegisterSlotDataMapIntIntCallback("act_levels", SetActOrderCallback);
+	AP_RegisterSlotDataIntCallback("eggmanland_sun", SetEggmanSunCallback);
+	AP_RegisterSlotDataIntCallback("eggmanland_moon", SetEggmanMoonCallback);
+	AP_RegisterSlotDataIntCallback("chaos_emeralds", SetChaosEmeraldsCallback);
+	AP_RegisterSlotDataMapIntIntCallback("medal_levels", SetMedalLevelsCallback);
+	
 
 	uuid = std::chrono::duration_cast<std::chrono::seconds>(std::chrono::utc_clock::now().time_since_epoch()).count();
 	
@@ -593,9 +652,34 @@ static bool isShoeItem = false;
 PPC_FUNC_IMPL(__imp__sub_82690D00);
 PPC_FUNC(sub_82690D00) {
 	isShoeItem = true;
+	auto appdoc = SWA::CApplicationDocument::GetInstance();
+	auto save = (SWAAP::SaveData*)appdoc->m_pMember->m_spGameParameter->m_pSaveData.get();
+	SWAAP::InventoryItem inventory[400];
+	for (int i = 0; i < 400; i++) {
+		inventory[i] = save->inventory[i];
+		if (SWAAP::APSharedLocation::IsLocationChecked("inventory", 0, i+1)) {
+			save->inventory[i].count = 1;
+			save->inventory[i].bits = 3;
+		} else {
+			save->inventory[i].count = 0;
+			save->inventory[i].bits = 0;
+		}
+	}
 	__imp__sub_82690D00(ctx, base);
+	for (int i = 0; i < 400; i++) save->inventory[i] = inventory[i];
 	isShoeItem = false;
 }
+
+void SWA_AP_MissionRelicMidAsmHook(PPCRegister& r3, PPCRegister& r4) {
+	r3.u64 = SWAAP::APSharedLocation::IsLocationChecked("inventory", 0, r4.u32+1);
+}
+/*
+PPC_FUNC_IMPL(__imp__sub_82694A20);
+PPC_FUNC(sub_82694A20) {
+	ctx.r5.u32 = 380;
+	__imp__sub_82694A20(ctx, base);
+}
+*/
 
 PPC_FUNC_IMPL(__imp__sub_82519C08);
 PPC_FUNC(sub_82519C08) {
@@ -625,10 +709,6 @@ PPC_FUNC(sub_82519C08) {
 
 static int getMedalCount(int levelItem, int medalItem) {
 	int numMedal = 0;
-	const int medalList[] = {0, 15, 30, 45, 60, 80, 120};
-	if (SWAAP::ArchipelagoManager::itemState[levelItem] > 6) numMedal = 200;
-	else numMedal = medalList[SWAAP::ArchipelagoManager::itemState[levelItem]];
-
 	numMedal += SWAAP::ArchipelagoManager::itemState[medalItem];
 	
 	return numMedal;
@@ -642,6 +722,15 @@ void SWA_AP_MedalCountMidAsmHook(PPCRegister& r3, PPCRegister& r10, PPCRegister 
 	
 	r3.u64 = getMedalCount(levelItem, medalItem);
 	PPC_STORE_U32(r10.u32 + r11.u32, getMedalCount(levelItem, medalItem));
+}
+
+// Current Sun/Moon Level
+
+PPC_FUNC(sub_8251ACB8) {
+	bool isSun = ctx.r4.u32;
+	sub_8251AB70(ctx, base);
+	if (isSun) ctx.r3.u32 = SWAAP::ArchipelagoManager::GetSunLevel();
+	else ctx.r3.u32 = SWAAP::ArchipelagoManager::GetMoonLevel();
 }
 
 PPC_FUNC_IMPL(__imp__sub_82589F38);
@@ -679,8 +768,21 @@ void SWA_AP_CountryDisappearMidAsmHook(PPCRegister& f28, PPCRegister& r11) {
 		};
 
 		bool hasEmeralds = true;
+		int numCompl = 0;
+		for (auto location : SWAAP::locations) {
+			if (location->type == LOCATION_TYPE_COMPLETION) {
+				auto complete = (SWAAP::CompletionLocation*)location;
+				if (complete->rank == 5 && SWAAP::APSharedLocation::IsLocationChecked("complete", complete->stage, complete->rank)) numCompl += 1;
+			}
+		}
 		for (int i = 0; i < 7; i++) if (SWAAP::ArchipelagoManager::itemState[chaosEmeralds[i]] == 0) hasEmeralds = false;
-		if (!(hasEmeralds && getMedalCount(PROGRESSIVE_SUN_LEVEL, SUN_MEDAL) >= 120 && getMedalCount(PROGRESSIVE_MOON_LEVEL, MOON_MEDAL) >= 80)) {
+		if (!SWAAP::ArchipelagoManager::chaosEmeralds) hasEmeralds = true;
+		if (!(
+			hasEmeralds &&
+			SWAAP::ArchipelagoManager::GetSunLevel() >= SWAAP::ArchipelagoManager::eggmanSun &&
+			SWAAP::ArchipelagoManager::GetMoonLevel() >= SWAAP::ArchipelagoManager::eggmanMoon &&
+			numCompl >= SWAAP::ArchipelagoManager::requiredStages
+		)) {
 			canAccess = false;
 		}
 	}

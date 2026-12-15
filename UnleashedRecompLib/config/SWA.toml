@@ -1171,6 +1171,11 @@ address = 0x8251C114
 registers = ["r3", "r29", "r31"]
 
 [[midasm_hook]]
+name = "SWA_AP_MissionRelicMidAsmHook"
+address = 0x82694B44
+registers = ["r3", "r4"]
+
+[[midasm_hook]]
 name = "SWA_AP_StageCompleteMidAsmHook"
 address = 0x824A14D8
 registers = ["r18"]

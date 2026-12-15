@@ -34,12 +34,15 @@ vanilla_gifts = (
 class LocationState:
 	def __init__(self):
 		self.er_regions = []
-		self.sanities = ["Completions", "Shoes", "Mission Items"]
+		self.sanities = ["Completions", "Shoes"]
 		self.removed_groups = []
 		self.regen = False
 		self.act_levels = {}
 
 		self.goal_stage = 0
+		self.eggmanland_sun = 7
+		self.eggmanland_moon = 6
+		self.required_stages = 0
 		
 		self.include_day = 1
 		self.include_night = 1
@@ -75,6 +78,29 @@ class LocationState:
 				allowed = False
 				break
 		return allowed
+
+	def is_sanity_enabled(self, sanity):
+		implied_sanities = [sanity]
+		old_len = 0
+		new_len = len(implied_sanities)
+		while old_len != new_len:
+			for group in implied_sanities.copy():
+				if group in apshared["metagroups"]:
+					for meta in apshared["metagroups"][group]:
+						if not meta in implied_sanities:
+							implied_sanities.append(meta)
+			old_len = new_len
+			new_len = len(implied_sanities)
+		is_enabled = False
+		for enabled_sanity in self.sanities:
+			if enabled_sanity in implied_sanities:
+				is_enabled = True
+				break
+		for disabled_sanity in self.removed_groups:
+			if disabled_sanity in implied_sanities:
+				is_enabled = False
+				break
+		return is_enabled
 	
 	def get_stage_groups(self, stage):
 		if not "type" in stage: return []
@@ -101,6 +127,7 @@ class LocationState:
 		all_stages = []
 		all_stages_unshuffled = []
 		unshuffled_stages = []
+		num_stages = 0
 		for stage in apshared["stages"]:
 			stage_groups = self.get_stage_groups(stage)
 			if "Goal Stage" in stage_groups:
@@ -151,8 +178,16 @@ class LocationState:
 								world.get_location(check_name).place_locked_item(world.create_item(gift[1]))
 								break
 					world.set_rule(world.get_location(check_name), rule)
-					if check["name"] == "Completion" and len(check["req"]) == 0:
-						sphere_zero_stages.append(stage["name"])
+					if check["name"] == "Completion":
+						if stage["type"] != "Goal Stage":
+							num_stages += 1
+							stage_region.add_event(
+								f"{check_name} (Event)", "Level Completion",
+								location_type=SWALocation, item_type=SWAItem,
+								rule=CanReachLocation(check_name), show_in_spoiler=False
+							)
+						if len(check["req"]) == 0:
+							sphere_zero_stages.append(stage["name"])
 			
 			if "Hub" in stage_groups:
 				hubs.append((stage, stage_region))
@@ -172,6 +207,7 @@ class LocationState:
 			for j in range(level_weights[i]):
 				levels.append(i)
 		if not self.regen:
+			self.required_stages = int((self.required_stages/100.0)*num_stages)
 			if world.random_act_levels == 1:
 				self.free_stages = []
 				for sub in free_hub[0]["sub"]:
@@ -199,7 +235,6 @@ class LocationState:
 			all_stages_unshuffled.append(stage)
 		
 		for hub in hubs:
-			MEDAL_TO_LEVEL = [0, 0, 15, 30, 45, 60, 80, 120]
 			for sub in hub[0]["sub"]:
 				if sub["evil"] == 0 and not self.include_day: continue
 				if sub["evil"] == 1 and not self.include_night: continue
@@ -217,12 +252,14 @@ class LocationState:
 					self.act_levels[index] = level
 				if level > 1:
 					if sub["evil"] == 1:
-						if world.medal_items: rule = Has(MOON_MEDAL, MEDAL_TO_LEVEL[level])
+						if world.medal_items: rule = Has(MOON_MEDAL, world.medal_levels[str(level)])
 						else: rule = Has(PROGRESSIVE_MOON_LEVEL, level-1)
 					elif sub["evil"] == 0:
-						if world.medal_items: rule = Has(SUN_MEDAL, MEDAL_TO_LEVEL[level])
+						if world.medal_items: rule = Has(SUN_MEDAL, world.medal_levels[str(level)])
 						else: rule = Has(PROGRESSIVE_SUN_LEVEL, level-1)
-					else: rule = True_()
+					else:
+						level = 1
+						rule = True_()
 				else:
 					rule = True_()
 				if world.act_items:
@@ -279,12 +316,13 @@ class LocationState:
 			world.create_entrance(menu_region, world.get_region("Empire City Hub"), Has(HUB_UNLOCK_EMPIRE_CITY))
 			world.create_entrance(menu_region, world.get_region("Adabat Hub"), Has(HUB_UNLOCK_ADABAT))
 
-			egg_req = Has(HUB_UNLOCK_EGGMANLAND)
+			egg_req = Has(HUB_UNLOCK_EGGMANLAND) & Has("Level Completion", self.required_stages)
 			if world.medal_items:
-				egg_req = egg_req & Has(SUN_MEDAL, 120) & Has(MOON_MEDAL, 80)
+				egg_req = egg_req & Has(SUN_MEDAL, world.medal_levels[str(self.eggmanland_sun)]) & Has(MOON_MEDAL, world.medal_levels[str(self.eggmanland_moon)])
 			else:
-				egg_req = egg_req & Has(PROGRESSIVE_SUN_LEVEL, 6) & Has(PROGRESSIVE_MOON_LEVEL, 5)
-			for i in item_name_groups["Emeralds"]: egg_req = egg_req & Has(i)
+				egg_req = egg_req & Has(PROGRESSIVE_SUN_LEVEL, self.eggmanland_sun-1) & Has(PROGRESSIVE_MOON_LEVEL, self.eggmanland_moon-1)
+			if world.item_state.chaos_emeralds:
+				for i in item_name_groups["Emeralds"]: egg_req = egg_req & Has(i)
 			world.create_entrance(menu_region, world.get_region("Eggmanland Hub"), egg_req)
 		
 		if self.goal_stage == 0:

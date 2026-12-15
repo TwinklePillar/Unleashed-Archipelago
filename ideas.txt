@@ -11,6 +11,8 @@ Added NPCSanity, talk to an NPC for a check
 Added Mission Sanity
 You now need Air Boost to get the Shamaran Peace Moon Medal
 Added location groups for items required to reach a location
+Medal level requirements are now configurable
+Eggmanland requirements are now configurable
 
 Alpha:
 	DLC Toggle
@@ -28,10 +30,7 @@ Alpha:
 			Hedgehog HA!
 			Chip SONIC!
 	Better Connection Inputting
-	Configurable Level Requirements
-	Configurable Medal Count
 	HotdogSanity
-	NPCSanity
 	Enemy(type)Sanity
 	SA2 style medal radar with arrow
 	Food Items instead of Exp
