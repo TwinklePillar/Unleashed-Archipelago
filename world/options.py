@@ -250,6 +250,17 @@ class MedalLevels(OptionCounter):
 	default = {"2": 7, "3": 15, "4": 22, "5": 30, "6": 40, "7": 60} # 2 and 4 are slightly inaccurate to vanilla
 	valid_keys = {"2", "3", "4", "5", "6", "7"}
 
+class TrapWeights(OptionCounter):
+	"""
+	What should the odds be of receiving each trap?
+	"""
+	display_name = "Trap Weights"
+
+	min = 0
+	max = 100
+	valid_keys = {trap for trap in item_name_groups["Traps"]}
+	default = {trap: 1 for trap in item_name_groups["Traps"]}
+
 class MedalNumber(Range):
 	"""
 	How many sun/moon medals should be in the pool?
@@ -290,6 +301,7 @@ class SWAOptions(PerGameCommonOptions):
 	mediasanity: MediaSanity
 	npcsanity: NPCSanity
 	trap_chance: TrapChance
+	trap_weights: TrapWeights
 
 option_groups = [
 	OptionGroup(
@@ -328,6 +340,7 @@ option_groups = [
 		"Item Options",
 		[
 			TrapChance,
+			TrapWeights,
 			ShuffleCurrencies,
 			StartWithCurrency,
 			ShuffleDictionaries,

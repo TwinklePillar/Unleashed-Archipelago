@@ -236,7 +236,6 @@ void ArchipelagoManager::Update(double dt, PPCContext& ctx, uint8_t* base) {
 		elapsed -= 1;
 		UpdateSouvenirs();
 		msgCount.clear();
-		printf("EvilContext: %p\n", evilContext.get());
 		if (std::filesystem::exists(dataPath) && hasInit) {
 			isDebug = true;
 			auto curStat = std::filesystem::last_write_time(dataPath);
@@ -1166,18 +1165,6 @@ static void printMsg(PPCContext& ctx, uint8_t* base, uint32_t msg) {
 			SWAAP::ignoredMsg.emplace(msgType);
 		}
 	}
-}
-
-PPC_FUNC_IMPL(__imp__sub_823C73C8);
-PPC_FUNC(sub_823C73C8) {
-	printMsg(ctx, base, ctx.r4.u32);
-	__imp__sub_823C73C8(ctx, base);
-}
-
-PPC_FUNC_IMPL(__imp__sub_82438328);
-PPC_FUNC(sub_82438328) {
-	printf("r3: %08x, r4: %08x\n", ctx.r3.u32, ctx.r4.u32);
-	__imp__sub_82438328(ctx, base);
 }
 
 // Stage Return Data (size: 80)

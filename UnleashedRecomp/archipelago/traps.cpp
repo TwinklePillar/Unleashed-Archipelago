@@ -208,14 +208,30 @@ std::map<int, TrapBase*> TrapManager::StaticTrap = {
 
 std::map<std::string, int> TrapManager::TrapNameToID = {
 	{"Reverse Trap", REVERSE_TRAP},
+	{"Reversal Trap", REVERSE_TRAP},
+	{"Reverse Controls Trap", REVERSE_TRAP},
+	{"Flip Trap", REVERSE_TRAP},
 	{"Slow Trap", SLOW_TRAP},
+	{"Chaos Control Trap", SLOW_TRAP},
+	{"Slowness Trap", SLOW_TRAP},
 	{"Fast Trap", FAST_TRAP},
+	{"Speed Up Trap", FAST_TRAP},
 	{"Ice Trap", ICE_TRAP},
+	{"Slip Trap", ICE_TRAP},
+	{"Ice Floor Trap", ICE_TRAP},
+	{"Frozen Trap", ICE_TRAP},
+	{"Freeze Trap", ICE_TRAP},
+	{"Frost Trap", ICE_TRAP},
 	{"Electrocution Trap", ELECTROCUTION_TRAP},
+	{"Stun Trap", ELECTROCUTION_TRAP},
+	{"Paralyze Trap", ELECTROCUTION_TRAP},
+	{"Paralysis Trap", ELECTROCUTION_TRAP},
 	{"Tutorial Trap", TUTORIAL_TRAP},
+	{"Text Trap", TUTORIAL_TRAP},
+	{"Help Trap", TUTORIAL_TRAP},
+	{"Hey! Trap", TUTORIAL_TRAP},
 	{"SFX Trap", SFX_TRAP},
-	{"Cutscene Trap", CUTSCENE_TRAP},
-	{"QTE Trap", QTE_TRAP},
+	{"Aaa Trap", SFX_TRAP},
 };
 
 double TrapManager::TrapTimer{};

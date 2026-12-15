@@ -24,15 +24,8 @@ Alpha:
 	Filler/Traps
 		Claws
 		Gravity Trap
-		Ice Trap
 		Hourglass Trap
 		QTE Trap
-		Audio Trap
-			Hedgehog GO!
-			Werehog Death
-			Hedgehog WOO!
-			Hedgehog HA!
-			Chip SONIC!
 	Better Connection Inputting
 	HotdogSanity
 	Enemy(type)Sanity

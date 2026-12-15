@@ -104,6 +104,9 @@ class SWAWorld(World):
 		}
 
 		self.item_state.trap_chance = self.options.trap_chance.value
+		for trap in iname_groups["Traps"]:
+			for i in range(self.options.trap_weights[trap]):
+				self.item_state.trap_weights.append(trap)
 		
 		if self.options.medalsanity:
 			self.location_state.sanities += ["Medals"]

@@ -36,6 +36,7 @@ class ItemState:
 		self.start_with_currency = 0
 		self.start_with_dictionary = 0
 		self.trap_chance = 0
+		self.trap_weights = []
 		self.medal_number = 200
 		for item in apshared["items"]:
 			self.item_class[item["name"]] = item["classif"]
@@ -44,8 +45,8 @@ class ItemState:
 		return SWAItem(item, self.item_class[item], item_name_to_id[item], world.player)
 
 	def get_filler_item(self, world):
-		if world.random.randint(0, 99) < self.trap_chance:
-			return world.random.choice(item_name_groups["Traps"])
+		if len(self.trap_weights) != 0 and world.random.randint(0, 99) < self.trap_chance:
+			return world.random.choice(self.trap_weights)
 		return world.random.choice(item_name_groups["Junk"])
 
 	def get_items(self, world, include_shuffled=False):
