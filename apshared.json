@@ -54,7 +54,7 @@
 		{"name": "Ice Trap", "item_classif": "trap", "group": "Traps"},
 		{"name": "Electrocution Trap", "item_classif": "trap", "group": "Traps"},
 		{"name": "Tutorial Trap", "item_classif": "trap", "group": "Traps"},
-		{"name": "SFX Trap", "item_classif": "trap", "group": "Traps"},
+		{"name": "SFX Trap", "item_classif": "trap"},
 		{"name": "Cutscene Trap", "item_classif": "trap"},
 		{"name": "QTE Trap", "item_classif": "trap"}
 	],
@@ -479,7 +479,7 @@
 			{"name": "Tower Terror", "sanity": "Town Missions", "iFlag_Makantnio": 30, "req": ["Spagonia Dictionary"]},
 			{"name": "Tower Terror - Moon Medal", "sanity": "Mission Moon Medals", "stage": 50810, "moon": 0, "evil": 0, "req": ["Tower Terror"]},
 			{"name": "Elio's Nights", "sanity": "Town Missions", "iFlag_Chicho": 10, "req": ["Spagonia Dictionary"]},
-			{"name": "Elio's Nights - Sun Medal", "sanity": "Mission Sun Medals", "stage": 51700, "sun": 0, "evil": 1, "req": []},
+			{"name": "Elio's Nights - Sun Medal", "sanity": "Mission Sun Medals", "stage": 51700, "sun": 0, "evil": 1, "req": ["Spagonia Dictionary"]},
 			{"name": "Dinner Thief", "sanity": "Town Missions", "iFlag_Chicho": 30, "req": ["Elio's Nights"]},
 			{"name": "Dinner Thief - Moon Medal", "sanity": "Mission Moon Medals", "stage": 50710, "moon": 0, "evil": 0, "req": ["Elio's Nights"]},
 			{"name": "A Miffed Mom", "sanity": "Town Missions", "iFlag_Chicho": 40, "req": ["Dinner Thief"]},
@@ -617,7 +617,7 @@
 
 			{"name": "Exorcise Jari-Pekka", "sanity": "Town Missions", "iFlag_Yaripeka": 10, "evil": 1, "req": ["Uncanny Camera", "Holoska Dictionary"]},
 			{"name": "A Promise Made", "sanity": "Town Missions", "iFlag_Yaripeka": 20, "req": ["Exorcise Jari-Pekka"]},
-			{"name": "A Promise Made - Sun Medal", "sanity": "Mission Sun Medals", "stage": 91750, "sun": 0, "evil": 1, "req": []},
+			{"name": "A Promise Made - Sun Medal", "sanity": "Mission Sun Medals", "stage": 91750, "sun": 0, "evil": 1, "req": ["Exorcise Jari-Pekka"]},
 			{"name": "A Promise More", "sanity": "Town Missions", "iFlag_Yaripeka": 30, "req": ["A Promise Made", "Pitch Nuts"]},
 			{"name": "Love Is Jerky", "sanity": "Town Missions", "iFlag_Yaripeka": 40, "req": ["A Promise More", "Stomping Shoes"]},
 			{"name": "Love Is Jerky - Moon Medal", "sanity": "Mission Moon Medals", "stage": 90770, "moon": 0, "evil": 0, "req": ["A Promise More"]},

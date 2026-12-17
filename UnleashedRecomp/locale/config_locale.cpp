@@ -52,6 +52,31 @@
 #define CONFIG_DEFINE_ENUM_LOCALE(type) \
     CONFIG_ENUM_LOCALE(type) g_##type##_locale =
 
+CONFIG_DEFINE_LOCALE(DeathLinkEnabled) {
+	{ELanguage::English, {"Death Link", "Should Death Link be enabled? (If one person dies, everyone dies)"}}
+};
+
+CONFIG_DEFINE_LOCALE(DeathLinkAmnesty) {
+	{ELanguage::English, {"Death Link Amnesty", "How many deaths can you take before sending a Death Link"}}
+};
+
+CONFIG_DEFINE_LOCALE(TrapLinkEnabled) {
+	{ELanguage::English, {"Trap Link", "Should Trap Link be enabled? (If one person receives a trap, everyone does)"}}
+};
+
+CONFIG_DEFINE_LOCALE(RingLinkEnabled) {
+	{ELanguage::English, {"Ring Link", "Should Ring Link be enabled? (If one person receives/loses a ring, everyone does)"}}
+};
+
+CONFIG_DEFINE_LOCALE(TrapTimer) {
+	{ELanguage::English, {"Trap Timer", "How much time between traps activating (100% = 1 second)"}}
+};
+
+CONFIG_DEFINE_LOCALE(SFXTrapAmount) {
+	{ELanguage::English, {"SFX Trap Amount", "How many sounds should the SFX Trap play at once?"}}
+};
+
+    
 // Japanese Notes: This localization should include furigana.
 CONFIG_DEFINE_LOCALE(Language)
 {

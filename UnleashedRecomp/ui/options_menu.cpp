@@ -1293,6 +1293,7 @@ static void DrawConfigOptions()
 	        DrawConfigOption(rowCount++, yOffset, &Config::TrapLinkEnabled, true);
 	        DrawConfigOption(rowCount++, yOffset, &Config::RingLinkEnabled, true);
 	        DrawConfigOption(rowCount++, yOffset, &Config::TrapTimer, true, nullptr, 0.0f, 5.0f, 10.0f);
+			DrawConfigOption(rowCount++, yOffset, &Config::SFXTrapAmount, true, nullptr, 1, 10, 20);
         }
     }
 

@@ -7,6 +7,8 @@
 #include <ui/message_window.h>
 #include <exports.h>
 
+#include "qte_trap.h"
+
 namespace SWAAP {
 
 bool TrapBase::OnReceive(PPCContext& ctx, uint8_t* base, int trapID) {return true;}
@@ -135,49 +137,28 @@ struct TutorialTrap : TrapBase {
 };
 
 static std::string sfxChip[] = {
-	"V_CHP_008", // Hi!
 	"V_CHP_007", // Sonic!
-	"V_CHP_009", // Woah
-	"V_CHP_010",
 };
 
 static std::string sfxTown[] = {
-	"V_TLS_012", // Thanks!
-	"V_TLS_001", // grunt
 	"V_TLS_007", // Sonic!
-	"V_TLS_005", // Woah
-	"V_AMY_008", // Hi!
-	"V_AMY_012", // Thank you
-	"V_AMY_010",
 	"V_AMY_007", // Sonic!
-	"V_PRF_012", // Thank you
-	"V_PRF_008", // Good day!
 };
 
 static std::string sfxDay[] = {
 	"V_SNC_028", // GO!
-	"V_SNC_014", // Hyah!
 	"V_SNC_012", // hedgehog death
 	"V_SNC_019", // WHOO!
 	"V_SNC_004", // Let's go!
-	"V_SNC_027", // Here we!
-	"V_SNC_021", // Ougha
-	"V_SNC_013", // Huhhh-yah
 	"V_SNC_018", // Woo, feelin good!
-	"V_SNC_016", // eeyow
 };
 
 static std::string sfxEvil[] = {
 	"V_WHG_019", // Bwaah-aaah
-	"V_WHG_009", // HAI-YAH
-	"V_WHG_007", // Hey!
 	"V_WHG_027", // werehog death
-	"V_WHG_017", // Eugh
 	"V_WHG_012", // HAH!
 	"V_WHG_033", // AWOOOOH!
 	"V_WHG_028", // Let's Do This!
-	"V_WHG_026", // Woah
-	"V_WHG_010",
 };
 
 struct SFXTrap : TrapBase {
@@ -187,10 +168,13 @@ struct SFXTrap : TrapBase {
 		for (auto i : sfxTown) sfx.push_back(i);
 		if (CPlayerSpeedContext::GetInstance()) for (auto i : sfxDay) sfx.push_back(i);
 		if (ArchipelagoManager::evilContext) for (auto i : sfxEvil) sfx.push_back(i);
-		
-		auto sound = sfx[rand()%sfx.size()].c_str();
-		Game_PlaySound(sound);
-		SWAAP::ArchipelagoManager::DebugLog(sound);
+
+		for (int i = 0; i < Config::SFXTrapAmount; i++) {
+			auto sound = sfx[rand()%sfx.size()].c_str();
+			for (int i = 0; i < 10; i++) {
+				Game_PlaySound(sound);
+			}
+		}
 		return true;
 	}
 };
@@ -203,7 +187,8 @@ std::map<int, TrapBase*> TrapManager::StaticTrap = {
 	{ICE_TRAP, new IceTrap{}},
 	{ELECTROCUTION_TRAP, new ElectrocutionTrap{}},
 	{TUTORIAL_TRAP, new TutorialTrap{}},
-	{SFX_TRAP, new SFXTrap{}}
+	{SFX_TRAP, new SFXTrap{}},
+	{QTE_TRAP, new QTETrap{}}
 };
 
 std::map<std::string, int> TrapManager::TrapNameToID = {
@@ -232,6 +217,7 @@ std::map<std::string, int> TrapManager::TrapNameToID = {
 	{"Hey! Trap", TUTORIAL_TRAP},
 	{"SFX Trap", SFX_TRAP},
 	{"Aaa Trap", SFX_TRAP},
+//	{"QTE Trap", QTE_TRAP}
 };
 
 double TrapManager::TrapTimer{};

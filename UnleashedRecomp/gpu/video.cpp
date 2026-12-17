@@ -33,6 +33,8 @@
 #include <xxHashMap.h>
 #include <os/process.h>
 
+#include "archipelago/qte_trap.h"
+
 #if defined(ASYNC_PSO_DEBUG) || defined(PSO_CACHING)
 #include <magic_enum/magic_enum.hpp>
 #endif
@@ -2597,6 +2599,7 @@ static void DrawImGui()
     InstallerWizard::Draw();
     MessageWindow::Draw();
     ButtonGuide::Draw();
+    SWAAP::QTETrap::Draw();
     Fader::Draw();
     BlackBar::Draw();
 

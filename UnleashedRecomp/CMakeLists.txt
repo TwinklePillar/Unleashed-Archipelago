@@ -197,6 +197,7 @@ set(UNLEASHED_RECOMP_ARCHIPELAGO_CXX_SOURCES
     "archipelago/location_hooks.cpp"
     "archipelago/traps.cpp"
     "archipelago/bounce.cpp"
+    "archipelago/qte_trap.cpp"
 )
 
 set(UNLEASHED_RECOMP_THIRDPARTY_SOURCES
