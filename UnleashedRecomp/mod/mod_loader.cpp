@@ -42,12 +42,12 @@ std::filesystem::path ModLoader::ResolvePath(std::string_view path)
 
     if (root == "save")
     {
-        if (!ModLoader::s_saveFilePath.empty())
+        if (!GetSaveFilePath(false).empty())
         {
             if (path == "SYS-DATA")
-                return ModLoader::s_saveFilePath;
+                return GetSaveFilePath(false);
             else
-                return ModLoader::s_saveFilePath.parent_path() / path;
+                return GetSaveFilePath(false).parent_path() / path;
         }
 
         return {};
@@ -125,7 +125,7 @@ void ModLoader::Init()
         else
             ModLoader::s_saveFilePath = userPath / "mlsave";
 
-        ModLoader::s_saveFilePath = GetGamePath() / "SWAAP/SYS-DATA";
+        ModLoader::s_saveFilePath = GetSavePath(false) / "SYS-DATA";
     }
 
     if (configIni.getString("CPKREDIR", "LogType", std::string()) == "console")

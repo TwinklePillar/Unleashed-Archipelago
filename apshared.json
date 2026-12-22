@@ -489,7 +489,7 @@
 			{"name": "Money Troubles", "sanity": "Town Missions", "iFlag_Chicho": 70, "req": ["Working Dad", "Exorcise Aida", "Lovely Ring", "Old Necklace"]},
 			{"name": "Old Necklace", "sanity": "Mission Gifts", "inventory": 150, "req": ["Working Dad", "Exorcise Aida"]},
 			{"name": "Lovely Ring", "sanity": "Mission Gifts", "inventory": 131, "req": ["Working Dad", "Exorcise Aida", "Old Necklace"]},
-			{"name": "Happy Birthday", "sanity": "Town Missions", "iFlag_Chicho": 70, "req": ["Money Troubles"]},
+			{"name": "Happy Birthday", "sanity": "Town Missions", "iFlag_Chicho": 80, "req": ["Money Troubles"]},
 
 			{"name": "ETF - Moon Medal #1", "sanity": "Moon Medals", "stage": 50020, "moon": 0, "req": ["Stomping Shoes"]},
 			{"name": "ETF - Moon Medal #2", "sanity": "Moon Medals", "stage": 50020, "moon": 1, "req": ["Stomping Shoes"]},
@@ -606,7 +606,7 @@
 			{"name": "Wentos - Chocolate", "sanity": "Shop Items", "stage": 90000, "inventory": 99, "req": ["Holoska Currency"]},
 			{"name": "Wentos - Power Vitamin", "sanity": "Shop Items", "stage": 90000, "inventory": 94, "req": ["Holoska Currency"]},
 			{"name": "Wentos - Fried Chicken", "sanity": "Shop Items", "stage": 90000, "inventory": 105, "req": ["Holoska Currency"]},
-			{"name": "Feed Chip - Video Tape #58", "sanity": "Shop Tapes", "bFlag": "bFlag_Movie_Tip1", "req": ["Holoska Currency"]},
+			{"name": "Feed Chip - Video Tape #58", "sanity": "Shop Tapes", "bFlag": "bFlag_Movie_Tip2", "req": ["Holoska Currency"]},
 
 			{"name": "Talk to Ursule's Trading Post", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_Urusure", "req": []},
 			{"name": "Talk to Jari-Pekka", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_Yaripeka", "req": ["Holoska Dictionary"]},
@@ -732,7 +732,7 @@
 			{"name": "Wentos - Sandwich", "sanity": "Shop Items", "stage": 30000, "inventory": 100, "req": ["Chun-Nan Currency"]},
 			{"name": "Wentos - Sandwich?", "sanity": "Shop Items", "stage": 30000, "inventory": 101, "req": ["Chun-Nan Currency"]},
 			{"name": "Wentos - Hero Sandwich", "sanity": "Shop Items", "stage": 30000, "inventory": 102, "req": ["Chun-Nan Currency"]},
-			{"name": "Feed Chip - Video Tape #57", "sanity": "Shop Tapes", "bFlag": "bFlag_Movie_Tip2", "req": ["Chun-Nan Currency"]},
+			{"name": "Feed Chip - Video Tape #57", "sanity": "Shop Tapes", "bFlag": "bFlag_Movie_Tip1", "req": ["Chun-Nan Currency"]},
 			
 			{"name": "Talk to Zonshen", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_Zonshen", "req": ["Chun-Nan Dictionary"]},
 			{"name": "Talk to Chun", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_Chun", "req": ["Chun-Nan Dictionary"]},
@@ -1187,7 +1187,7 @@
 			{"name": "Talk to Flying Fish Beach Shop", "sanity": "NPCs", "bFlag": "bFlag_LookCheck_Keeo", "req": []},
 			
 			{"name": "Exorcise Nagi", "sanity": "Town Missions", "iFlag_Nagi": 10, "evil": 1, "req": ["Uncanny Camera", "Adabat Dictionary"]},
-			{"name": "Forest Fright", "sanity": "Town Missions", "iFlag_Makantnio": 30, "req": ["Tower Terror"]},
+			{"name": "Forest Fright", "sanity": "Town Missions", "iFlag_Makantnio": 40, "req": ["Tower Terror"]},
 			{"name": "Forest Fright - Sun Medal", "sanity": "Mission Sun Medals", "stage": 21760, "sun": 0, "evil": 1, "req": ["Forest Fright"]},
 			{"name": "Brenda Blurb 5", "sanity": "Town Missions", "bFlag": "bFlag_Mission_Move_50_50", "req": ["Brenda Blurb 4"]},
 			{"name": "Tip Top Tea 7", "sanity": "Town Missions", "iFlag_Said": 76, "req": ["Tip Top Tea 6", "Green Tea"]},

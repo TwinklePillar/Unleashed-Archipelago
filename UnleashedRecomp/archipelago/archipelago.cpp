@@ -16,6 +16,7 @@
 #include <kernel/heap.h>
 
 #include "apshared.h"
+#include "kernel/function.h"
 
 namespace SWAAP {
 
@@ -228,8 +229,48 @@ static void resetWatchers() {
 	memcpy(&g_lastSaveData, save, sizeof(SaveData));
 }
 
+static bool wasRefused = false;
+static double lastCheckTime = 0;
+
 void ArchipelagoManager::Update(double dt, PPCContext& ctx, uint8_t* base) {
+	if (connectAttempt && !hasInit && ((ImGui::GetTime() - lastCheckTime) > 15)) {
+		lastCheckTime = ImGui::GetTime();
+		int result = -1;
+		MessageWindow::Open("15 seconds and not connected! This may be caused by an inactive room, the wrong port, or a bad internet connection", &result);
+	}
+	
+	bool isRefused = AP_GetConnectionStatus() == AP_ConnectionStatus::ConnectionRefused;
+	if (isRefused && !wasRefused) {
+		int result = -1;
+		MessageWindow::Open("Connection Refused! (usually caused by an incorrect port or incorrect slot name)", &result);
+		DisconnectFromArchipelago();
+		return;
+	}
+	wasRefused = isRefused;
+	
+	bool wasInit = hasInit;
 	hasInit = AP_GetConnectionStatus() == AP_ConnectionStatus::Authenticated;
+	if (hasInit && !wasInit) {
+		ConnectInfo& connect = ConnectMenu::connectInfos[ConnectMenu::curConnect];
+		AP_RoomInfo room{};
+		AP_GetRoomInfo(&room);
+		int result = -1;
+		if (!connect.roomID.empty() && room.seed_name != connect.roomID) {
+			MessageWindow::Open("Room ID does not match! Disconnecting (Are you connected to the right port?)", &result);
+			DisconnectFromArchipelago();
+			return;
+		}
+		if (connect.playerID != -1 && AP_GetPlayerID() != connect.playerID) {
+			MessageWindow::Open("Player ID does not match! Disconnecting (Are you connected to the right slot?)", &result);
+			DisconnectFromArchipelago();
+			return;
+		}
+		connect.roomID = room.seed_name;
+		connect.playerID = AP_GetPlayerID();
+		AP_SendItem(connect.locations);
+		ConnectMenu::SaveConnect();
+	}
+	
 	auto dataPath = GetGamePath() / "SWAAP/indices.txt";
 	elapsed += dt;
 	if (elapsed > 1) {
@@ -339,7 +380,7 @@ void ArchipelagoManager::Update(double dt, PPCContext& ctx, uint8_t* base) {
 					case OLD_NECKLACE:
 					case LOVELY_RING:
 					case ZONSHEN_MEDICINE:
-						imgID = 81; break;
+						imgID = 76; break;
 					case PITCH_NUTS:
 					case SUNDAE_SUPREME:
 					case BROILED_IBANGA:
@@ -457,23 +498,31 @@ static int teaIndices[] = {
 static int giftIndices[] = {
 	151, 152, 153, 150, 136
 };
-static std::map<int, int> itemToInv = {
-	{MAIDEN_STATUE, 117},
-	{PICKMEUP, 134},
-	{CRYSTAL_BALL, 137},
-	{PRETTY_BOUQUET, 132},
-	{OLD_NECKLACE, 149},
-	{LOVELY_RING, 130},
-	{ZONSHEN_MEDICINE, 135},
-	{PITCH_NUTS, 6},
-	{SUNDAE_SUPREME, 5},
-	{BROILED_IBANGA, 26},
-	{CANNED_HORROR, 48}
+
+struct LockedItem {
+	int item;
+	int inventory;
+	std::string lastTown;
+};
+
+static std::vector<LockedItem> itemToInv = {
+	{MAIDEN_STATUE, 117, ""},
+	{PICKMEUP, 134, ""},
+	{CRYSTAL_BALL, 137, ""},
+	{PRETTY_BOUQUET, 132, "eFlag_TownState_Mykonos"},
+	{OLD_NECKLACE, 149, ""},
+	{LOVELY_RING, 130, ""},
+	{ZONSHEN_MEDICINE, 135, "eFlag_TownState_China"},
+	{PITCH_NUTS, 6, ""},
+	{SUNDAE_SUPREME, 5, ""},
+	{BROILED_IBANGA, 26, ""},
+	{CANNED_HORROR, 48, ""}
 };
 void ArchipelagoManager::UpdateSouvenirs() {
 	if (!hasInit) return;
 	auto appdoc = SWA::CApplicationDocument::GetInstance();
 	auto save = (SaveData*)appdoc->m_pMember->m_spGameParameter->m_pSaveData.get();
+	std::string town = FlagManager::GetListFlag("eFlag_LastTown");
 	if (!itemState[UNCANNY_CAMERA]) save->flashesLeft = 0;
 	for (int i = 0; i < 45; i++) {
 		InventoryItem souvenir = save->inventory[souvenirIndices[i]];
@@ -491,13 +540,26 @@ void ArchipelagoManager::UpdateSouvenirs() {
 	}
 	for (int i = 0; i < 5; i++) {
 		InventoryItem gift = save->inventory[giftIndices[i]];
-		if (i < ArchipelagoManager::itemState[PROGRESSIVE_GIFT]) gift.count = 1;
-		else gift.count = 0;
+		gift.count = 0;
+		if (gift.bits & 0x3) gift.count = 1;
+		if (town == "eFlag_TownState_EuropeanCity") {
+			if (i >= ArchipelagoManager::itemState[PROGRESSIVE_GIFT]) gift.count = 0;
+		}
+		
 		save->inventory[giftIndices[i]] = gift;
 	}
-	for (auto it = itemToInv.begin(); it != itemToInv.end(); it++) {
-		if (!itemState[it->first]) save->inventory[it->second].count = 0;
-		else save->inventory[it->second].count = 1;
+	for (auto it = itemToInv.begin(); it < itemToInv.end(); it++) {
+		InventoryItem inv = save->inventory[it->inventory];
+
+		inv.count = 0;
+		if (town != it->lastTown) {
+			inv.count = ArchipelagoManager::itemState[it->item];
+		} else {
+			if (inv.bits & 0x3) inv.count = 1;
+			else inv.count = 0;
+		}
+
+		save->inventory[it->inventory] = inv;
 	}
 }
 
@@ -533,7 +595,7 @@ void ArchipelagoManager::LocationCheckCallback(int64_t location) {
 
 void ArchipelagoManager::SetAPVersionCallback(int version) {
 	if (version < SWA_AP_MIN_VERSION || version > SWA_AP_VERSION) {
-		int result;
+		int result = -1;
 		char buf[256] = {0};
 		snprintf(buf, 256, "Incompatible APWorld Detected! Expected %i-%i, got %i! Disconnecting", SWA_AP_MIN_VERSION, SWA_AP_VERSION, version);
 		MessageWindow::Open(buf, &result);
@@ -585,35 +647,40 @@ void ArchipelagoManager::SetRequiredStagesCallback(int rs) {
 }
 
 void ArchipelagoManager::DisconnectFromArchipelago() {
+	if (!connectAttempt) return;
 	AP_Shutdown();
 	ItemClearCallback();
 	locationState.clear();
 	hasInit = false;
 	connectAttempt = false;
+	ConnectMenu::curConnect = -1;
 }
 
 void ArchipelagoManager::ConnectToArchipelago() {
 	if (connectAttempt) return;
 	ItemClearCallback();
 	locationState.clear();
-	
-	auto ini = IniFile();
-	auto path = GetGamePath() / "SWAAP/connection.ini";
-	if (!ini.read(path)) {
-		int result = -1;
-		MessageWindow::Open("Connection failed: Unable to read \"connection.ini\"", &result);
-		return;
-	}
 
-	ipport = ini.getString("Connect", "ipport", "");
-	slot = ini.getString("Connect", "slot", "");
-	password = ini.getString("Connect", "password", "");
+	auto connect = ConnectMenu::connectInfos[ConnectMenu::curConnect];
+	ipport = connect.ipport;
+	slot = connect.slot;
+	password = connect.password;
 
-	if (ipport.empty() || slot.empty()) {
-		int result = -1;
-		MessageWindow::Open("Connection failed: Cannot find connection info in ini", &result);
-		return;
-	}
+	auto appdoc = SWA::CApplicationDocument::GetInstance();
+	auto save = (SaveData*)appdoc->m_pMember->m_spGameParameter->m_pSaveData.get();
+	auto fm = FlagManager::GetInstance();
+
+	if (std::filesystem::exists(connect.manifest.parent_path() / "SYS-DATA")) {
+		std::ifstream sysdata(connect.manifest.parent_path() / "SYS-DATA", std::ios::binary);
+		be<uint32_t> temp;
+		sysdata.read((char*)&temp, 4);
+		for (auto flag : fm->eFlag) {sysdata.read((char*)&temp, 4); flag.flag->eFlag.value = temp;}
+		for (auto flag : fm->iFlag) {sysdata.read((char*)&temp, 4); flag.flag->iFlag.value = temp;}
+		for (auto flag : fm->bFlag) {sysdata.read((char*)&temp, 4); flag.flag->bFlag.value = temp;}
+		sysdata.read((char*)save, sizeof(*save));
+		sysdata.close();
+	} else GuestToHostFunction<void>(sub_82585550);
+	resetWatchers();
 
 	AP_Init(ipport.c_str(), SWA_AP_GAME, slot.c_str(), password.c_str());
 	AP_SetItemClearCallback(ItemClearCallback);
@@ -629,13 +696,13 @@ void ArchipelagoManager::ConnectToArchipelago() {
 	AP_RegisterSlotDataIntCallback("eggmanland_moon", SetEggmanMoonCallback);
 	AP_RegisterSlotDataIntCallback("chaos_emeralds", SetChaosEmeraldsCallback);
 	AP_RegisterSlotDataMapIntIntCallback("medal_levels", SetMedalLevelsCallback);
-	
 
 	uuid = std::chrono::duration_cast<std::chrono::seconds>(std::chrono::utc_clock::now().time_since_epoch()).count();
 	srand((uint32_t)uuid);
 	
 	AP_Start();
 	connectAttempt = true;
+	lastCheckTime = ImGui::GetTime();
 }
 
 }
@@ -1109,6 +1176,7 @@ PPC_FUNC(sub_8273EFC0) {
 PPC_FUNC_IMPL(__imp__sub_825042B0);
 PPC_FUNC(sub_825042B0) {
 	SWAAP::ArchipelagoManager::UpdateSouvenirs();
+	if (SWAAP::ConnectMenu::curConnect != -1) SWAAP::ConnectMenu::SaveConnect();
 	SWAAP::setupFlags();
 	__imp__sub_825042B0(ctx, base);
 }

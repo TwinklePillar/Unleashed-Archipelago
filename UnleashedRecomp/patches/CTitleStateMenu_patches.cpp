@@ -70,10 +70,8 @@ PPC_FUNC(sub_825882B8)
     // Always default to New Game with corrupted save data.
     if (App::s_isSaveDataCorrupt && pContext->m_pTitleMenu->m_CursorIndex == 1)
         pContext->m_pTitleMenu->m_CursorIndex = 0;
-
-    if (isAccepted && (isNewGameIndex || isContinueIndex)) {
-    	SWAAP::ArchipelagoManager::ConnectToArchipelago();
-    }
+    
+    if (pContext->m_pTitleMenu->m_CursorIndex == 0) pContext->m_pTitleMenu->m_CursorIndex = 1;
     
     if (isNewGameIndex && isAccepted)
     {
@@ -105,8 +103,16 @@ PPC_FUNC(sub_825882B8)
     {
         g_installMessageOpen = true;
     }
+    else if (isContinueIndex && isAccepted && !SWAAP::ConnectMenu::visible)
+    {
+		Game_PlaySound("sys_worldmap_window");
+		Game_PlaySound("sys_worldmap_decide");
+		SWAAP::ConnectMenu::Open();
+    }
 
-    if (!OptionsMenu::s_isVisible && !OptionsMenu::s_isRestartRequired && !ProcessInstallMessage())
+    SWAAP::ConnectMenu::HandleInput();
+
+    if (!SWAAP::ConnectMenu::visible && !OptionsMenu::s_isVisible && !OptionsMenu::s_isRestartRequired && !ProcessInstallMessage())
         __imp__sub_825882B8(ctx, base);
 
     if (isOptionsIndex)
@@ -115,6 +121,12 @@ PPC_FUNC(sub_825882B8)
         {
             Game_PlaySound("sys_worldmap_cansel");
             OptionsMenu::Close();
+        }
+    }
+    if (isContinueIndex) {
+        if (SWAAP::ConnectMenu::CanClose() && pPadState.IsTapped(SWA::eKeyState_B)) {
+            Game_PlaySound("sys_worldmap_cansel");
+            SWAAP::ConnectMenu::Close();
         }
     }
 }

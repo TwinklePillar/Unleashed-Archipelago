@@ -153,6 +153,7 @@ PPC_FUNC(sub_82587E50)
     auto pTitleStateIntro = (SWA::CTitleStateIntro*)g_memory.Translate(ctx.r3.u32);
     auto pTime = (be<float>*)((uint8_t*)pTitleStateIntro->GetContextBase() + 0x10C);
 
+    if (SWAAP::ArchipelagoManager::hasInit) SWAAP::ArchipelagoManager::DisconnectFromArchipelago();
     if (*SWA::SGlobals::ms_IsAutoSaveWarningShown)
     {
         __imp__sub_82587E50(ctx, base);

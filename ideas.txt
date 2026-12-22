@@ -1,22 +1,14 @@
-`Arid Sands Day Act 1 - Moon Medal #4` now requires Wall Jump Shoes
-Overhauled location ids
-Fixed shop and mission locations not generating
-Added the final 3 video tape locations
-Renamed the first option for ShopSanity and MissionSanity to `media_and_medals_only`
-Added "all locations" option for ShopSanity
-Added "shuffle_souvenirs" option
-Fix assertion error on Steam Deck
-Talking to NPCs is now locked behind Hub Dictionary items
-Added NPCSanity, talk to an NPC for a check
-Added Mission Sanity
-You now need Air Boost to get the Shamaran Peace Moon Medal
-Added location groups for items required to reach a location
-Medal level requirements are now configurable
-Eggmanland requirements are now configurable
-Added Tutorial Trap
-Added SFX Trap
-Added Ice Trap
-Added Electrocution Trap
+Fixed Holoska and Chun-Nan Chip Tapes being swapped
+Fixed "Forest Fright" being checked alongside "Tower Terror"
+Fixed Mission Gifts using the wrong icon
+Mission Medals are now automatically checked when completing the mission
+(Hopefully) Fixed crashing during the incompatible version check
+You can now have multiple connection profiles at once, each with their own save
+- Each profile is only compatible with one specific slot in the multiworld
+Checked locations now save locally
+You are now notified if connection is taking too long or if connection is refused
+Fixed getting locked out of Apotos Shop if you don't have the Pretty Bouquet
+Fixed "Happy Birthday" being checked alongside "Money Troubles" (untested, but iFlag looks good)
 
 Alpha:
 	DLC Toggle
@@ -26,7 +18,6 @@ Alpha:
 		Gravity Trap
 		Hourglass Trap
 		QTE Trap
-	Better Connection Inputting
 	HotdogSanity
 	Enemy(type)Sanity
 	SA2 style medal radar with arrow

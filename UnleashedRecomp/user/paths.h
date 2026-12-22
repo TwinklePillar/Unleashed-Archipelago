@@ -26,12 +26,12 @@ inline std::filesystem::path GetGamePath()
 #endif
 }
 
+#include <archipelago/SWAAP.h>
+
 inline std::filesystem::path GetSavePath(bool checkForMods)
 {
-    if (checkForMods && !ModLoader::s_saveFilePath.empty())
-        return ModLoader::s_saveFilePath.parent_path();
-    else
-        return GetGamePath() / "SWAAP";
+	if (SWAAP::ConnectMenu::curConnect == -1) return GetGamePath() / "SWAAP";
+	else return SWAAP::ConnectMenu::connectInfos[SWAAP::ConnectMenu::curConnect].manifest.parent_path();
 }
 
 // Returned file name may not necessarily be

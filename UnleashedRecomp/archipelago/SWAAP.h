@@ -218,6 +218,36 @@ class TrapManager {
 	static int GetTrapFromName(std::string name);
 };
 
+struct ConnectInfo {
+	std::filesystem::path manifest;
+	
+	std::string roomID;
+	int playerID;
+	std::set<int64_t> locations;
+
+	std::string info;
+	std::string ipport;
+	std::string slot;
+	std::string password;
+};
+
+class ConnectMenu {
+public:
+	static int visible;
+	static std::vector<ConnectInfo> connectInfos;
+	static int curConnect;
+
+	static void SaveConnect();
+	
+	static void Init();
+	static void Draw();
+	static void HandleInput();
+	static void Open();
+	static void Close();
+
+	static bool CanClose();
+};
+
 }
 
 #endif

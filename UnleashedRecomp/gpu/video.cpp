@@ -1,5 +1,6 @@
 #include "video.h"
 
+#include "archipelago/SWAAP.h"
 #include "imgui/imgui_common.h"
 #include "imgui/imgui_snapshot.h"
 #include "imgui/imgui_font_builder.h"
@@ -1384,6 +1385,7 @@ static void CreateImGuiBackend()
     ButtonGuide::Init();
     MessageWindow::Init();
     OptionsMenu::Init();
+    SWAAP::ConnectMenu::Init();
     InstallerWizard::Init();
 
     ImGui_ImplSDL2_InitForOther(GameWindow::s_pWindow);
@@ -2600,6 +2602,7 @@ static void DrawImGui()
     MessageWindow::Draw();
     ButtonGuide::Draw();
     SWAAP::QTETrap::Draw();
+    SWAAP::ConnectMenu::Draw();
     Fader::Draw();
     BlackBar::Draw();
 
