@@ -1,5 +1,7 @@
 #include "SWAAP.h"
 
+#include <cstdlib>
+#include <cstring>
 #include <filesystem>
 #include <format>
 #include <Archipelago.h>
@@ -36,6 +38,7 @@ bool ArchipelagoManager::connectAttempt{};
 std::string ArchipelagoManager::ipport{};
 std::string ArchipelagoManager::slot{};
 std::string ArchipelagoManager::password{};
+std::vector<APSharedLocation*> ArchipelagoManager::locations;
 
 int64_t ArchipelagoManager::uuid = 0;
 std::set<std::string> ArchipelagoManager::tags{};
@@ -291,6 +294,7 @@ void ArchipelagoManager::Update(double dt, PPCContext& ctx, uint8_t* base) {
 					if (*buf < '0' || *buf > '9') continue;
 					excludedIndices.insert(std::stoi(buf));
 				}
+				file.close();
 			}
 		} else isDebug = false;
 	}
@@ -656,10 +660,42 @@ void ArchipelagoManager::DisconnectFromArchipelago() {
 	ConnectMenu::curConnect = -1;
 }
 
+struct LocData {
+	std::string s;
+	int64_t i;
+};
+
 void ArchipelagoManager::ConnectToArchipelago() {
 	if (connectAttempt) return;
 	ItemClearCallback();
 	locationState.clear();
+
+	locations.clear();
+	std::ifstream file(GetGamePath() / "SWAAP/Assets/locdata.txt");
+	while (!file.eof()) {
+		char line[1024] = {0};
+		file.getline(line, 1024);
+		std::vector<LocData> locdata{};
+		bool wasSpace = true;
+		for (int i = 0; line[i] != '\0'; i++) {
+			if (wasSpace) {
+				wasSpace = false;
+				LocData loc{};
+				if (line[i] >= '0' && line[i] <= '9') loc.i = strtoll(&line[i], NULL, 10);
+				else loc.s = std::string_view(&line[i], strchrnul(&line[i], ' ')-(&line[i]));
+				locdata.push_back(loc);
+			}
+			if (line[i] == ' ') wasSpace = true;
+		}
+
+		if (locdata[0].s == "complete") locations.push_back(new CompletionLocation(locdata[1].i, locdata[2].i, locdata[3].i));
+		if (locdata[0].s == "inventory") locations.push_back(new InventoryLocation(locdata[1].i, locdata[2].i, locdata[3].i));
+		if (locdata[0].s == "medal") locations.push_back(new MedalLocation(locdata[1].i, locdata[2].i, locdata[3].i, locdata[4].i));
+		if (locdata[0].s == "shoe") locations.push_back(new ShoeLocation(locdata[1].i, locdata[2].i));
+		if (locdata[0].s == "bflag") locations.push_back(new BoolFlagLocation(locdata[1].i, locdata[2].s));
+		if (locdata[0].s == "iflag") locations.push_back(new IntFlagLocation(locdata[1].i, locdata[2].s, locdata[3].i));
+	}
+	file.close();
 
 	auto connect = ConnectMenu::connectInfos[ConnectMenu::curConnect];
 	ipport = connect.ipport;
@@ -868,7 +904,7 @@ void SWA_AP_CountryDisappearMidAsmHook(PPCRegister& f28, PPCRegister& r11) {
 
 		bool hasEmeralds = true;
 		int numCompl = 0;
-		for (auto location : SWAAP::locations) {
+		for (auto location : SWAAP::ArchipelagoManager::locations) {
 			if (location->type == LOCATION_TYPE_COMPLETION) {
 				auto complete = (SWAAP::CompletionLocation*)location;
 				if (complete->rank == 5 && SWAAP::APSharedLocation::IsLocationChecked("complete", complete->stage, complete->rank)) numCompl += 1;

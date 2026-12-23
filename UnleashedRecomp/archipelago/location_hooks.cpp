@@ -26,7 +26,7 @@ namespace SWAAP {
 	void APSharedLocation::CheckLocation(std::string type, int stage, int index) {
 		if (!ArchipelagoManager::hasInit) return;
 		if (stage == 0) stage = inferStageID();
-		for (auto location : locations) {
+		for (auto location : ArchipelagoManager::locations) {
 			if (location->IsCurrentLocation(type, stage, index)) {
 				AP_SendItem(location->id);
 				ConnectMenu::connectInfos[ConnectMenu::curConnect].locations.insert(location->id);
@@ -36,7 +36,7 @@ namespace SWAAP {
 	
 	bool APSharedLocation::IsLocationChecked(std::string type, int stage, int index) {
 		if (stage == 0) stage = inferStageID();
-		for (auto location : locations) {
+		for (auto location : ArchipelagoManager::locations) {
 			if (location->IsCurrentLocation(type, stage, index)) return ArchipelagoManager::locationState.contains(location->id);
 		}
 		return false;

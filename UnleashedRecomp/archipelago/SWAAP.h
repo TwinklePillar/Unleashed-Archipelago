@@ -163,6 +163,7 @@ class ArchipelagoManager {
 		
 		static int itemState[AP_ITEM_MAX];
 		static std::set<int64_t> locationState;
+		static std::vector<APSharedLocation*> locations;
 		static inline std::queue<ArchipelagoMessage> messageQueue;
 		static void Update(double dt, PPCContext& ctx, uint8_t* base);
 		static void DisplayMessage(APMessageType type, std::string message, uint16_t imgID = 0);

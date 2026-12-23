@@ -9,6 +9,8 @@ Checked locations now save locally
 You are now notified if connection is taking too long or if connection is refused
 Fixed getting locked out of Apotos Shop if you don't have the Pretty Bouquet
 Fixed "Happy Birthday" being checked alongside "Money Troubles" (untested, but iFlag looks good)
+Location information is now read from a file instead of compiled into the executable
+Reverted the Steam Deck assertion fix
 
 Alpha:
 	DLC Toggle
