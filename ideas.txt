@@ -1,18 +1,20 @@
-Fixed Holoska and Chun-Nan Chip Tapes being swapped
-Fixed "Forest Fright" being checked alongside "Tower Terror"
-Fixed Mission Gifts using the wrong icon
-Mission Medals are now automatically checked when completing the mission
-(Hopefully) Fixed crashing during the incompatible version check
-You can now have multiple connection profiles at once, each with their own save
-- Each profile is only compatible with one specific slot in the multiworld
-Checked locations now save locally
-You are now notified if connection is taking too long or if connection is refused
-Fixed getting locked out of Apotos Shop if you don't have the Pretty Bouquet
-Fixed "Happy Birthday" being checked alongside "Money Troubles" (untested, but iFlag looks good)
-Location information is now read from a file instead of compiled into the executable
-Reverted the Steam Deck assertion fix
+Fixed Yasmine's missions not sending
+"Happy Birthday" now requires "Kitchen Lab" to be in logic
+"No Appointment" and "Which One?" now require Empire City Dictionary
+Fixed the save file not loading properly
+Achievements no longer trigger
+Added a toggle for offline item notifications
+Added a toggle for offline trap activations
+Ice Traps and Electrocution Traps no longer try to activate when one is already active
+The DLC Message no longer appears when connecting
+Traps no longer activate if you aren't controlling Sonic
 
 Alpha:
+	Make item index local
+	Toggle for item messages received when offline
+	Toggle for traps received while offline
+	Disable achievements
+
 	DLC Toggle
 	Act Shuffle
 	Filler/Traps

@@ -6,7 +6,7 @@
 
 void AchievementManagerUnlockMidAsmHook(PPCRegister& id)
 {
-    AchievementManager::Unlock(id.u32);
+//    AchievementManager::Unlock(id.u32);
 }
 
 bool DisableHintsMidAsmHook()

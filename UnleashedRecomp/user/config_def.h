@@ -7,6 +7,8 @@ CONFIG_DEFINE_LOCALISED("Archipelago", bool, TrapLinkEnabled, false);
 CONFIG_DEFINE_LOCALISED("Archipelago", bool, RingLinkEnabled, false);
 CONFIG_DEFINE_LOCALISED("Archipelago", float, TrapTimer, 2.0f);
 CONFIG_DEFINE_LOCALISED("Archipelago", int32_t, SFXTrapAmount, 5);
+CONFIG_DEFINE_LOCALISED("Archipelago", bool, AFKItemNotify, true);
+CONFIG_DEFINE_LOCALISED("Archipelago", bool, AFKTrapActivate, true);
 
 CONFIG_DEFINE_ENUM_LOCALISED("System", ELanguage, Language, ELanguage::English);
 CONFIG_DEFINE_ENUM_LOCALISED("System", EVoiceLanguage, VoiceLanguage, EVoiceLanguage::English);

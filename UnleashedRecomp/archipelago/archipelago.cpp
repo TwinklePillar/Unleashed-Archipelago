@@ -18,7 +18,9 @@
 #include <kernel/heap.h>
 
 #include "apshared.h"
+#include "imgui.h"
 #include "kernel/function.h"
+#include "kernel/memory.h"
 
 namespace SWAAP {
 
@@ -38,7 +40,8 @@ bool ArchipelagoManager::connectAttempt{};
 std::string ArchipelagoManager::ipport{};
 std::string ArchipelagoManager::slot{};
 std::string ArchipelagoManager::password{};
-std::vector<APSharedLocation*> ArchipelagoManager::locations;
+std::vector<APSharedLocation*> ArchipelagoManager::locations{};
+double ArchipelagoManager::initTime{};
 
 int64_t ArchipelagoManager::uuid = 0;
 std::set<std::string> ArchipelagoManager::tags{};
@@ -272,6 +275,8 @@ void ArchipelagoManager::Update(double dt, PPCContext& ctx, uint8_t* base) {
 		connect.playerID = AP_GetPlayerID();
 		AP_SendItem(connect.locations);
 		ConnectMenu::SaveConnect();
+
+		if (initTime == 0) initTime = ImGui::GetTime();
 	}
 	
 	auto dataPath = GetGamePath() / "SWAAP/indices.txt";
@@ -350,6 +355,7 @@ void ArchipelagoManager::Update(double dt, PPCContext& ctx, uint8_t* base) {
 				break;
 			}
 			case AP_MessageType::ItemRecv: {
+				if (!IsOnline() && !Config::AFKItemNotify) break;
 				auto castMsg = (AP_ItemRecvMessage*)baseMsg;
 				int i = 0;
 				for (i = 0; i < AP_ITEM_MAX; i++) {
@@ -569,12 +575,11 @@ void ArchipelagoManager::UpdateSouvenirs() {
 
 void ArchipelagoManager::ItemRecvCallback(int64_t item, bool notify) {
 	itemState[item] += 1;
-	printf("Receiving Item %s (%i, #%i)\n", ITEM_TO_NAME[item], (int)item, itemState[item]);
 	if (notify) {
 		auto appdoc = SWA::CApplicationDocument::GetInstance();
 		auto save = (SaveData*)appdoc->m_pMember->m_spGameParameter->m_pSaveData.get();
-		
-		if (TrapManager::IsValidTrap(item)) TrapManager::TrapQueue.push(item);
+
+		if ((Config::AFKTrapActivate || IsOnline()) && TrapManager::IsValidTrap(item)) TrapManager::TrapQueue.push(item);
 		
 		switch (item) {
 			case EXTRA_LIFE: save->lives = save->lives + 1; break;
@@ -650,6 +655,13 @@ void ArchipelagoManager::SetRequiredStagesCallback(int rs) {
 	requiredStages = rs;
 }
 
+bool ArchipelagoManager::IsOnline() {
+	if (!hasInit) return false;
+	if (initTime == 0) return false;
+	if (ImGui::GetTime() - initTime < 0.25) return false;
+	return true;
+}
+
 void ArchipelagoManager::DisconnectFromArchipelago() {
 	if (!connectAttempt) return;
 	AP_Shutdown();
@@ -657,6 +669,7 @@ void ArchipelagoManager::DisconnectFromArchipelago() {
 	locationState.clear();
 	hasInit = false;
 	connectAttempt = false;
+	initTime = 0;
 	ConnectMenu::curConnect = -1;
 }
 
@@ -664,6 +677,7 @@ struct LocData {
 	std::string s;
 	int64_t i;
 };
+
 
 void ArchipelagoManager::ConnectToArchipelago() {
 	if (connectAttempt) return;
@@ -681,12 +695,17 @@ void ArchipelagoManager::ConnectToArchipelago() {
 			if (wasSpace) {
 				wasSpace = false;
 				LocData loc{};
+				
+				const char* strEnd = strchr(&line[i], ' ');
+				if (strEnd == NULL) strEnd = &line[i]+strlen(&line[i]);
+				
 				if (line[i] >= '0' && line[i] <= '9') loc.i = strtoll(&line[i], NULL, 10);
-				else loc.s = std::string_view(&line[i], strchrnul(&line[i], ' ')-(&line[i]));
+				else loc.s = std::string_view(&line[i], strEnd-(&line[i]));
 				locdata.push_back(loc);
 			}
 			if (line[i] == ' ') wasSpace = true;
 		}
+		if (locdata.size() == 0) continue;
 
 		if (locdata[0].s == "complete") locations.push_back(new CompletionLocation(locdata[1].i, locdata[2].i, locdata[3].i));
 		if (locdata[0].s == "inventory") locations.push_back(new InventoryLocation(locdata[1].i, locdata[2].i, locdata[3].i));
@@ -708,12 +727,9 @@ void ArchipelagoManager::ConnectToArchipelago() {
 
 	if (std::filesystem::exists(connect.manifest.parent_path() / "SYS-DATA")) {
 		std::ifstream sysdata(connect.manifest.parent_path() / "SYS-DATA", std::ios::binary);
-		be<uint32_t> temp;
-		sysdata.read((char*)&temp, 4);
-		for (auto flag : fm->eFlag) {sysdata.read((char*)&temp, 4); flag.flag->eFlag.value = temp;}
-		for (auto flag : fm->iFlag) {sysdata.read((char*)&temp, 4); flag.flag->iFlag.value = temp;}
-		for (auto flag : fm->bFlag) {sysdata.read((char*)&temp, 4); flag.flag->bFlag.value = temp;}
-		sysdata.read((char*)save, sizeof(*save));
+		auto size = std::filesystem::file_size(connect.manifest.parent_path() / "SYS-DATA");
+		sysdata.read((char*)MmGetHostAddress(CUSTOM_MESSAGE_BASE), size);
+		GuestToHostFunction<void>(sub_8251EBA8, 0, CUSTOM_MESSAGE_BASE);
 		sysdata.close();
 	} else GuestToHostFunction<void>(sub_82585550);
 	resetWatchers();
@@ -964,12 +980,6 @@ void SWA_AP_HubRandoMidAsmHook(PPCRegister& r29, PPCRegister& r30) {
 			case HUB_UNLOCK_EGGMANLAND: SWAAP::FlagManager::SetListFlag("eFlag_Sunafkin_Country", "EggManBase"); break;
 		}
 	}
-}
-
-PPC_FUNC_IMPL(__imp__sub_8237A160);
-PPC_FUNC(sub_8237A160) {
-	printf("r3: %08x, r4: %08x, r5: %08x, r6: %08x, r7: %08x\n", ctx.r3.u32, ctx.r4.u32, ctx.r5.u32, ctx.r6.u32, ctx.r7.u32);
-	__imp__sub_8237A160(ctx, base);
 }
 
 // Runs when looking at an NPC

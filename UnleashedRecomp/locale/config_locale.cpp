@@ -75,6 +75,12 @@ CONFIG_DEFINE_LOCALE(TrapTimer) {
 CONFIG_DEFINE_LOCALE(SFXTrapAmount) {
 	{ELanguage::English, {"SFX Trap Amount", "How many sounds should the SFX Trap play at once?"}}
 };
+CONFIG_DEFINE_LOCALE(AFKItemNotify) {
+	{ELanguage::English, {"Notify Offline Items", "Should you be notified about all the items you have received while offline?"}}
+};
+CONFIG_DEFINE_LOCALE(AFKTrapActivate) {
+	{ELanguage::English, {"Activate Offline Traps", "Should traps that you received while offline activate?"}}
+};
 
     
 // Japanese Notes: This localization should include furigana.

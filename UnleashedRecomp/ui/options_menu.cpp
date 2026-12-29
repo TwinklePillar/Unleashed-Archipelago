@@ -1294,6 +1294,8 @@ static void DrawConfigOptions()
 	        DrawConfigOption(rowCount++, yOffset, &Config::RingLinkEnabled, true);
 	        DrawConfigOption(rowCount++, yOffset, &Config::TrapTimer, true, nullptr, 0.0f, 5.0f, 10.0f);
 			DrawConfigOption(rowCount++, yOffset, &Config::SFXTrapAmount, true, nullptr, 1, 10, 20);
+			DrawConfigOption(rowCount++, yOffset, &Config::AFKItemNotify, true);
+			DrawConfigOption(rowCount++, yOffset, &Config::AFKTrapActivate, true);
         }
     }
 

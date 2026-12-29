@@ -35,14 +35,15 @@ struct TimedTrap : TrapBase {
 	}
 };
 
-struct IceTrap : TrapBase {
+struct IceTrap : TimedTrap {
 	bool OnReceive(PPCContext& ctx, uint8_t* base, int trapID) {
+		if (TrapManager::IsActive(ELECTROCUTION_TRAP)) return false;
+		if (TrapManager::IsActive(ICE_TRAP)) return false;
+		
 		if (CPlayerSpeedContext::GetInstance()) {
 			uint32_t guestPSC = PPC_LOAD_U32(0x83364724);
 			GuestToHostFunction<void>(sub_8237A160, guestPSC, 4, 3, guestPSC, 2);
-			return true;
-		}
-		if (ArchipelagoManager::evilContext) {
+		} else if (ArchipelagoManager::evilContext) {
 			memset(MmGetHostAddress(CUSTOM_MESSAGE_BASE), 0, 256);
 			PPCRegister temp{};
 			temp.f32 = 5;
@@ -50,21 +51,26 @@ struct IceTrap : TrapBase {
 			temp.f32 = 25;
 			PPC_STORE_U32(CUSTOM_MESSAGE_BASE + 0x1C, temp.u32);
 			GuestToHostFunction<void>(sub_823BF4C8, PPC_LOAD_U32(ArchipelagoManager::evilContext.ptr+0x100), CUSTOM_MESSAGE_BASE);
-			return true;
-		}
+		} else return false;
+
+		auto newTrap = new IceTrap();
+		newTrap->trapID = trapID;
+		newTrap->timer = 6;
+		TrapManager::ActiveTraps.push_back(newTrap);
 		
-		return false;
+		return true;
 	}
 };
 
-struct ElectrocutionTrap : TrapBase {
+struct ElectrocutionTrap : TimedTrap {
 	bool OnReceive(PPCContext& ctx, uint8_t* base, int trapID) {
+		if (TrapManager::IsActive(ELECTROCUTION_TRAP)) return false;
+		if (TrapManager::IsActive(ICE_TRAP)) return false;
+		
 		if (CPlayerSpeedContext::GetInstance()) {
 			uint32_t guestPSC = PPC_LOAD_U32(0x83364724);
 			GuestToHostFunction<void>(sub_8237A160, guestPSC, 4, 1, guestPSC, 4);
-			return true;
-		}
-		if (ArchipelagoManager::evilContext) {
+		} else if (ArchipelagoManager::evilContext) {
 			memset(MmGetHostAddress(CUSTOM_MESSAGE_BASE), 0, 256);
 			PPCRegister temp{};
 			temp.f32 = 2;
@@ -72,10 +78,14 @@ struct ElectrocutionTrap : TrapBase {
 			temp.f32 = 50;
 			PPC_STORE_U32(CUSTOM_MESSAGE_BASE + 0x1C, temp.u32);
 			GuestToHostFunction<void>(sub_823B8500, PPC_LOAD_U32(ArchipelagoManager::evilContext.ptr+0x100), CUSTOM_MESSAGE_BASE);
-			return true;
-		}
+		} else return false;
+
+		auto newTrap = new IceTrap();
+		newTrap->trapID = trapID;
+		newTrap->timer = 6;
+		TrapManager::ActiveTraps.push_back(newTrap);
 		
-		return false;
+		return true;
 	}
 };
 
@@ -246,6 +256,7 @@ void TrapManager::Update(double dt, PPCContext& ctx, uint8_t* base) {
 	}
 	
 	TrapTimer -= dt;
+	if (!ArchipelagoManager::evilContext && !CPlayerSpeedContext::GetInstance()) TrapTimer = Config::TrapTimer;
 	if (TrapTimer < 0) {
 		int nextTrap = 0;
 		bool isPrio = false;

@@ -699,7 +699,7 @@ namespace SWAAP {
 	}
 
 	void ConnectMenu::HandleInput() {
-		takenAction = false;
+		if (ConnectMenu::curConnect == -1) return;
 		if (!visible) return;
 		if (g_lockedOnOption) {
 			bool infoMode;
@@ -910,10 +910,12 @@ namespace SWAAP {
 		}
 	
 		if (disableMoveAnimation) g_prevSelectedRowIndex = selectedRow;
+		takenAction = false;
 	}
 	
 	void ConnectMenu::Open() {
 		visible = true;
+		takenAction = true;
 		g_titleAnimBegin = true;
 		selectedButton = 0;
 		selectedRow = 0;
@@ -961,6 +963,7 @@ namespace SWAAP {
 	}
 
 	void ConnectMenu::SaveConnect() {
+		if (connectInfos.size() == 0 || curConnect == -1) return;
 		auto connect = connectInfos[curConnect];
 		std::ofstream manifest(connect.manifest);
 		std::string newIni = "";

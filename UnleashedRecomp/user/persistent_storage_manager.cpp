@@ -5,6 +5,7 @@
 
 bool PersistentStorageManager::ShouldDisplayDLCMessage(bool setOffendingDLCFlag)
 {
+	return false;
     if (BinStatus != EExtBinStatus::Success)
         return true;
 

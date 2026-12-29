@@ -136,6 +136,7 @@ class ArchipelagoManager {
 		static void SetMedalLevelsCallback(std::map<int, int> medal);
 
 		static void DebugLog(std::string buf);
+		static bool IsOnline();
 		static void AddRings(int amt, bool fromLink = false);
 		static void UpdateSouvenirs();
 		static int GetSunLevel();
@@ -146,6 +147,7 @@ class ArchipelagoManager {
 		static std::string password;
 
 		static std::set<std::string> tags;
+		static double initTime;
 
 		static int64_t uuid;
 		
